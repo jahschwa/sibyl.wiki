@@ -1,6 +1,9 @@
 This documents all the objects, functions, and variables in `sibylbot.py`.
 
-# Class: SibylBot
+ - Classes: [SibylBot](#class-sibylbot)
+ - Functions: [xbmc](#fun-xbmc), [xbmc_active_player](#fun-xbmc_active_player), [time2str](#fun-time2str), [rlistdir](#fun-rlistdir), [rlistfiles](#fun-rlistfiles), [rsambadir](#fun-rsambadir), [rsambafiles](#fun-rsambafiles), [checkall](#fun-checkall)
+
+# <a name="class-sibylbot"></a>Class: SibylBot
 
 A sub-class of `JabberBot` with convenient default functionality.
 
@@ -22,9 +25,13 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `video_dirs` - directories to search for video files (default: `[]`)
  - `log_file` - file to use for errors and debug info (default: `/var/log/sibyl.log`)
 
-# Function: xbmc
+# <a name="fun-xbmc"></a>Function: xbmc
 
-Builds a JSON-RPC request using the Python `requests` library and returns the response. Usage: `result = xbmc(ip,method,params)`.
+Builds a JSON-RPC request using the Python `requests` library and returns the response.
+
+### Usage:
+
+ - `result = xbmc(ip,method,params)`
 
 ### Required parameters:
 
@@ -39,7 +46,7 @@ Builds a JSON-RPC request using the Python `requests` library and returns the re
 
  - `result` - the JSON-RPC response as a dict
 
-# Function: xbmc_active_player
+# <a name="fun-xbmc_active_player"></a>Function: xbmc_active_player
 
 Convenience method to get the id of the currently active player.
 
@@ -55,7 +62,7 @@ Convenience method to get the id of the currently active player.
 
  - `pid` - `0` for audio, `1` for video, `2` for picture, `None` if nothing playing
 
-# Function: time2str
+# <a name="fun-time2str"></a>Function: time2str
 
 Convert a JSON-RPC time response from a dict to a str.
 
@@ -71,7 +78,7 @@ Convert a JSON-RPC time response from a dict to a str.
 
  - `s` - a string of the form `mm:ss` or `hh:mm:ss`
 
-# Function: rlistdir
+# <a name="fun-rlistdir"></a>Function: rlistdir
 
 List all sub-directories of the given local directory.
 
@@ -87,7 +94,7 @@ List all sub-directories of the given local directory.
 
  - `dirs` - a list of all sub-directories found in `path`
 
-# Function: rlistfiles
+# <a name="fun-rlistfiles"></a>Function: rlistfiles
 
 List all files in all sub-directories of the given local directory.
 
@@ -103,7 +110,7 @@ List all files in all sub-directories of the given local directory.
 
  - `files` - a list of all files in all sub-directories in `path`
 
-# Function: rsambadir
+# <a name="fun-rsambadir"></a>Function: rsambadir
 
 List all sub-directories of the given samba directory.
 
@@ -119,7 +126,7 @@ List all sub-directories of the given samba directory.
 
  - `dirs` - a list of all sub-directories found in `path`
 
-# Function: rsambafiles
+# <a name="fun-rsambafiles"></a>Function: rsambafiles
 
 List all files in all sub-directories of the given samba directory.
 
@@ -135,7 +142,7 @@ List all files in all sub-directories of the given samba directory.
 
  - `files` - a list of all files in all sub-directories in `path`
 
-# Function: checkall
+# <a name="fun-checkall"></a>Function: checkall
 
 Make sure that the list of names matches the given string.
 

@@ -1,7 +1,19 @@
 This documents all the objects, functions, and variables in `sibylbot.py`.
 
- - Classes: [SibylBot](#class-sibylbot)
- - Functions: [xbmc](#fun-xbmc), [xbmc_active_player](#fun-xbmc_active_player), [time2str](#fun-time2str), [rlistdir](#fun-rlistdir), [rlistfiles](#fun-rlistfiles), [rsambadir](#fun-rsambadir), [rsambafiles](#fun-rsambafiles), [checkall](#fun-checkall)
+Classes:
+
+ - [SibylBot](#class-sibylbot)
+
+Functions:
+
+ - [xbmc](#fun-xbmc)
+ - [xbmc_active_player](#fun-xbmc_active_player)
+ - [time2str](#fun-time2str)
+ - [rlistdir](#fun-rlistdir)
+ - [rlistfiles](#fun-rlistfiles)
+ - [rsambadir](#fun-rsambadir)
+ - [rsambafiles](#fun-rsambafiles)
+ - [checkall](#fun-checkall)
 
 # <a name="class-sibylbot"></a>Class: SibylBot
 

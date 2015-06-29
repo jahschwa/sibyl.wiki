@@ -4,7 +4,7 @@ Basic help is avaiable with `sibyl help`. Optional arguments are listed inside `
 ### audio
 `sibyl audio search1 [search2 search3 ...]`
 
-Search `AUDIODIRS` and play the matching file. If there are multiple matches, a list of paths is returned. Execute the command again with additional search terms to select only a single file. Note that the search terms are matched to the entire file path, not just the file name itself. A file is considered a match if it contains all of the given search terms, ignoring case. You can exclude a term instead of including a term by prefacing it with `-` as in `-string`. 
+Search `audio_dirs` and play the matching file. If there are multiple matches, a list of paths is returned. Execute the command again with additional search terms to select only a single file. Note that the search terms are matched to the entire file path, not just the file name itself. A file is considered a match if it contains all of the given search terms, ignoring case. You can exclude a term instead of including a term by prefacing it with `-` as in `-string`. 
 
 ### audios
 `sibyl audios search1 [search2 search3 ...] [item#]`
@@ -41,6 +41,16 @@ Responds with info about the currently playing file. Includes type, current time
 
 Jump to the specified item in the playlist.
 
+### library
+`sibyl library [info|load|rebuild|save]`
+
+Sibyl maintains a list of files and folders to speed up searching that I refer to as its "library". You can use this function to interact with it.
+
+ - `info` - Respond with the last time the library was updated
+ - `load` - Reload the library from the pickle file (default: `sibyl.pickle`)
+ - `rebuild` - Traverse all search directories, build the library, then save it
+ - `save` - Save the library to a pickle file (default: `sibyl.pickle`)
+
 ### next
 `sibyl next`
 
@@ -65,6 +75,11 @@ Play the previous file in the playlist. Note that this command actually calls th
 `sibyl restart`
 
 Go back to the beginning of the current file.
+
+### search
+`sibyl search search1 [search2 search3 ...]`
+
+Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching files and folders.
 
 ### seek
 `sibyl seek [hh:m]m:ss`
@@ -91,9 +106,9 @@ Send a command to `cec-client` to control a TV attached by HDMI. You can get a l
 ### video
 `sibyl video search1 [search2 search3 ...]`
 
-Same as `audio` but uses `VIDEODIRS` to search.
+Same as `audio` but uses `video_dirs` to search.
 
 ### videos
 `sibyl videos search1 [search2 search3 ...] [item#]`
 
-Same as `audios` but uses `VIDEODIRS` to search.
+Same as `audios` but uses `video_dirs` to search.

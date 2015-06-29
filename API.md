@@ -36,6 +36,7 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `audio_dirs` - directories to search for audio files (default: `[]`)
  - `video_dirs` - directories to search for video files (default: `[]`)
  - `log_file` - file to use for errors and debug info (default: `/var/log/sibyl.log`)
+ - `lib_file` - file to use to store the library (stored via python's pickle module)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 
@@ -128,15 +129,16 @@ List all sub-directories of the given samba directory.
 
 ### Usage:
 
- - `dirs = rsambadir(path)`
+ - `dirs = rsambadir(smb,path)`
 
 ### Required parameters:
 
- - `path` - a samba directory to traverse (example: `'smb://THESCHWA/videos'`)
+ - `smb` - an `smbclient.SambaClient` instance
+ - `path` - a samba directory to traverse (example: `'/'`)
 
 ### Returns:
 
- - `dirs` - a list of all sub-directories found in `path`
+ - `dirs` - a list of all sub-directories found in `path` (example: `'smb://THESCHWA/videos/blender.open.movie/'`)
 
 # <a name="fun-rsambafiles"></a>Function: rsambafiles
 
@@ -144,15 +146,16 @@ List all files in all sub-directories of the given samba directory.
 
 ### Usage:
 
- - `files = rsambafiles(path)`
+ - `files = rsambafiles(smb,path)`
 
 ### Required parameters:
 
- - `path` - a samba directory to traverse (example: `'smb://THESCHWA/videos'`)
+ - `smb` - an `smbclient.SambaClient` instance
+ - `path` - a samba directory to traverse (example: `'/'`)
 
 ### Returns:
 
- - `files` - a list of all files in all sub-directories in `path`
+ - `files` - a list of all files in all sub-directories in `path` (example: `'smb://THESCHWA/videos/blender.open.movie/big.buck.bunny.mp4'`)
 
 # <a name="fun-checkall"></a>Function: checkall
 

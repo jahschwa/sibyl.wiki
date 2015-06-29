@@ -37,7 +37,9 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `video_dirs` - directories to search for video files (default: `[]`)
  - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
  - `lib_file` - file to use to store the pickled library (default: `'sibyl.pickle'`)
- - `max_matches` - max number of matches to return when searching (default: 10)
+ - `max_matches` - max number of matches to return when searching (default: `10`)
+ - `xbmc_user` - username to login to XBMC web interface (default: `None`)
+ - `xbmc_pass` - password to login to XBMC web interface (default: `None`)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 

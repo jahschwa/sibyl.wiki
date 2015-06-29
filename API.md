@@ -35,8 +35,9 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `only_direct` - when `True`, sibyl will only respond if its `nick_name` is in the message body (default: `True`)
  - `audio_dirs` - directories to search for audio files (default: `[]`)
  - `video_dirs` - directories to search for video files (default: `[]`)
- - `log_file` - file to use for errors and debug info (default: `/var/log/sibyl.log`)
- - `lib_file` - file to use to store the library (stored via python's pickle module)
+ - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
+ - `lib_file` - file to use to store the pickled library (default: `'sibyl.pickle'`)
+ - `max_matches` - max number of matches to return when searching (default: 10)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 

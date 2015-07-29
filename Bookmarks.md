@@ -1,0 +1,36 @@
+### Intro
+
+Sibyl can remember your position in playlists created via the `audios` or `videos` commands. This is incredibly useful when watching a TV series or catching up on a podcast.
+
+### Creating a Bookmark
+
+This is done using the `bookmark` command. Executing `sibyl bookmark` will create a new bookmark for the file you are currently playing. The bookmark will remember the directory used to create the playlist, your position in the playlist, your current time in the file, and the creation time of the bookmark.
+
+It is a good idea to name your bookmarks, since the default name is the full path of the playlist directory. For example, if I was listening to the Night Vale podcast and wanted to remember my place, I might say `sibyl bookmark nightvale`. If you have multiple users, I highly recommend adding your name to the front of the bookmark name. For example, Josh and Jon could have the bookmarks `josh-nightvale` and `jon-nightvale` stored in the same sibyl instance.
+
+### Resuming from a Bookmark
+
+This is done using the `resume` command. Executing `sibyl resume` will look for the most recently created bookmark, load its saved directory as a playlist, and start playing at the saved playlist position and current time. I could also say `sibyl resume nightvale` to specifically indicate the bookmark created in the previous section.
+
+This command has one additional option. You can add `next` to the end of the command to start playing at the very beginning of the next file. So if you always call `bookmark` at the end of any episode, you can say `sibyl resume next` to start the next file right away. Of course, this works with names too, so you could do `sibyl resume nightvale next` too.
+
+### Managing Bookmarks
+
+This is done using the `bookmarks` command (note the `s` on the end). Executing `sibyl bookmarks` or `sibyl bookmarks show` will display a list of all currently saved bookmarks. You can also call this command with a name parameter to only display matching bookmarks. This is especially handy if you have multiple users and put your name in your bookmarks. So Josh could find all my bookmarks with `sibyl bookmarks josh-` and Jon could find all his with `sibyl bookmarks show jon-`.
+
+You can also delete bookmarks using this command. Just do `sibyl bookmarks remove nightvale` for example. You can also delete all bookmarks by executing `sibyl bookmarks remove *`.
+
+### The Bookmark File
+
+Sibyl stores bookmarks internally in the `bm_store` variables. Additionally, because the `audios` and `videos` commands are mostly based in Sibyl and not XBMC, Sibyl also maintains the `last_played` variables that is updates any time a new file is played. Unlike with the Library, users are unlikely to have very many bookmarks. Therefore Sibyl stores bookmarks in a plaintext, tab-delineated file. Each row is one bookmark, with fields in the order: name, path, pid, pos, time, add. It looks like this, except it uses tabs not spaces, and the first two lines are not present in the actual file:
+
+```
+name              path                               pid  item  time     added
+------------------------------------------------------------------------------------------
+josh-avatar       /media/video/avatar/book1          1    5     20:29    1438111905.751899
+josh-nightvale    /media/audio/podcasts/nightvale    0    12    10:23    1438129708.286851
+jon-nightvale     /media/audio/podcasts/nightvale    0    23    0:01     1438122600.944166
+
+```
+
+The pid (playlist id) is necessary because in XBMC each file type has its own player: audio is 0, video is 1, and picture is 2. The playlist item number is stored 0-indexed, whereas user-facing sibyl commands all assume 1-indexing. The current time must be `[hh:m]m:ss`. The bookmark added timestamp is created using python's `time.time()` function. On UNIX-like platforms, this is the number of seconds since January 1, 1970. The `bm_file` should always end in a black newline. If you follow all these restrictions, you can directly edit the bookmark file if you want to, although on Windows systems I recommend using `Notepad++` so as not to mess up line endings.

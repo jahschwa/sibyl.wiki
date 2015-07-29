@@ -14,6 +14,7 @@ Functions:
  - [rsambadir](#fun-rsambadir)
  - [rsambafiles](#fun-rsambafiles)
  - [checkall](#fun-checkall)
+ - [list2str](#fun-list2str)
 
 # <a name="class-sibylbot"></a>Class: SibylBot
 
@@ -36,10 +37,12 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `audio_dirs` - directories to search for audio files (default: `[]`)
  - `video_dirs` - directories to search for video files (default: `[]`)
  - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
- - `lib_file` - file to use to store the pickled library (default: `'sibyl.pickle'`)
+ - `lib_file` - file to use to store the pickled library (default: `'sibyl_lib.pickle'`)
+ - `bm_file` - file to use for storing bookmarks (default: `'sibyl_bm.txt'`)
  - `max_matches` - max number of matches to return when searching (default: `10`)
  - `xbmc_user` - username to login to XBMC web interface (default: `None`)
  - `xbmc_pass` - password to login to XBMC web interface (default: `None`)
+ - `bw_list` - black- or white-list users and commands (default: `[('w','*','*')]`)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 
@@ -176,3 +179,19 @@ Make sure that the list of names matches the given string.
 ### Returns:
 
  - `match` - `True` only if all strings in `terms` are found in `s` and all strings in `terms` starting with `-` are not found in `s`, ignoring case. Otherwise returns `False`.
+
+# <a name="fun-list2str"></a>Function: list2str
+
+Turn the given list into a string with each entry on a new line and always use `'`.
+
+### Usage:
+
+ - `s = list2str(l)`
+
+### Required parameters:
+
+ - `l` - list of strings
+
+### Returns:
+
+ - `s` - formatted string that looks better in most chat clients

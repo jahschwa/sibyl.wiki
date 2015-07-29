@@ -33,12 +33,12 @@ A sub-class of `JabberBot` with convenient default functionality.
 ### Optional kwargs:
 
  - `nick_name` - a string to use in the XMPP MUC (default: `'Sibyl'`)
- - `only_direct` - when `True`, sibyl will only respond if its `nick_name` is in the message body (default: `True`)
+ - `only_direct` - when `True`, sibyl will only respond if a message begins with its `nick_name` (default: `True`)
  - `audio_dirs` - directories to search for audio files (default: `[]`)
  - `video_dirs` - directories to search for video files (default: `[]`)
  - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
  - `lib_file` - file to use to store the pickled library (default: `'sibyl_lib.pickle'`)
- - `bm_file` - file to use for storing bookmarks (default: `'sibyl_bm.txt'`)
+ - `bm_file` - file to use for storing bookmarks in plaintext (default: `'sibyl_bm.txt'`)
  - `max_matches` - max number of matches to return when searching (default: `10`)
  - `xbmc_user` - username to login to XBMC web interface (default: `None`)
  - `xbmc_pass` - password to login to XBMC web interface (default: `None`)

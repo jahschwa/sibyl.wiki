@@ -28,7 +28,7 @@ A sub-class of `JabberBot` with convenient default functionality.
 
  - `username` - XMPP username to use for server login
  - `password` - XMPP password to use for server login
- - `IP` - required kwarg in the format `'x.x.x.x'`
+ - `rpi_ip` - required kwarg in the format `'x.x.x.x'`
 
 ### Optional kwargs:
 

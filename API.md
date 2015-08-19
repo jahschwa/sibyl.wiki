@@ -62,6 +62,8 @@ Builds a JSON-RPC request using the Python `requests` library and returns the re
 ### Optional parameters:
 
  - `params` - a dict of additional parameters to send in the JSON-RPC call (default: `None`)
+ - `user` - XBMC webserver username
+ - `pword` - XBMC webserver password
 
 ### Returns:
 
@@ -78,6 +80,11 @@ Convenience method to get the id of the currently active player.
 ### Required parameters:
 
  - `ip` - a string for the IP address of the web server to query in the form `'x.x.x.x'`
+
+### Optional parameters:
+
+ - `user` - XBMC webserver username
+ - `pword` - XBMC webserver password
 
 ### Returns:
 

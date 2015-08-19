@@ -45,6 +45,7 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `bw_list` - black- or white-list users and commands (default: `[('w','*','*')]`)
  - `chat_ctrl` - set to `True` to enable `die` and `reboot` (default: `False`)
  - `private_domain` - set to `True` to only accept PMs from Sibyl's XMPP domain, or pass a string to specify a domain (default: `False`)
+ - `red` - XMPP resources, default is the name of the class (i.e. `'SibylBot'`)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 

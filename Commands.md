@@ -12,16 +12,13 @@ Search `audio_dirs` and play the matching file. If there are multiple matches, a
 As `audio` but searches for a directory and plays its contents. If the last parameter is an integer the player begins at that item, otherwise it begins at the first item. Note that shuffling may interfere with specifying an item number.
 
 ### bookmark
-`sibyl bookmark [name]`
+`sibyl bookmark [show|set|remove] [name]`
 
-Saves your position and time in the current playlist and file. Only works after using the `audios` or `videos` commands to watch a directory-defined "playlist". If `name` is not supplied, the bookmark is named using the full path to the directory.
-
-### bookmarks
-`sibyl bookmarks [show|remove] [name]`
-
-This command interfaces with the bookmark store. It has two different options with various effects:
- - `show` - prints a list of all saved bookmarks
- - `show name` - prints a list of bookmarks containing `name`
+This command interfaces with the bookmark store. The set command only works if there is an active `audios` or `videos` playlist. It has three different options:
+ - `show` - responds with a list of all saved bookmarks
+ - `show name` - returns all bookmarks that contain `name`
+ - `set` - save your position and time in the current playlist as the full path of the directory
+ - `set name` - same as above but save it as `name` (you should always use this syntax)
  - `remove name` - deletes any bookmarks containing `name`
  - `remove *` - deletes all bookmarks
 

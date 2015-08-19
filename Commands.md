@@ -14,7 +14,7 @@ As `audio` but searches for a directory and plays its contents. If the last para
 ### bookmark
 `sibyl bookmark [show|set|remove] [name]`
 
-This command interfaces with the bookmark store. The set command only works if there is an active `audios` or `videos` playlist. It has three different options:
+This command interfaces with the bookmark store. The `set` option only works if there is an active `audios` or `videos` playlist. It has three different options:
  - `show` - responds with a list of all saved bookmarks
  - `show name` - returns all bookmarks that contain `name`
  - `set` - save your position and time in the current playlist as the full path of the directory

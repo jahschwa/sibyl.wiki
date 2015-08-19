@@ -187,7 +187,7 @@ Make sure that the list of names matches the given string.
 
 ### Returns:
 
- - `match` - `True` only if all strings in `terms` are found in `s` and all strings in `terms` starting with `-` are not found in `s`, ignoring case. Otherwise returns `False`.
+ - `match` - `True` only if all strings in `terms` are found in `s` and all strings in `terms` starting with `-` are not found in `s`, ignoring case. Respects quote-blocking. Otherwise returns `False`.
 
 # <a name="fun-list2str"></a>Function: list2str
 

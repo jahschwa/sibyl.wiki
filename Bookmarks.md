@@ -26,7 +26,7 @@ Sibyl stores bookmarks internally in the `bm_store` variable. Additionally, beca
 
 ```
 name              path                               pid  pos   file                  time     added
--------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------
 josh-avatar       /media/video/avatar/book1          1    5     avatar-bk1-ep6.avi    20:29    1438111905.751899
 josh-nightvale    /media/audio/podcasts/nightvale    0    12    nv-13.mp3             10:23    1438129708.286851
 jon-nightvale     /media/audio/podcasts/nightvale    0    23    nv-24.mp3             0:01     1438122600.944166

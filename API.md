@@ -39,10 +39,12 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
  - `lib_file` - file to use to store the pickled library (default: `'sibyl_lib.pickle'`)
  - `bm_file` - file to use for storing bookmarks in plaintext (default: `'sibyl_bm.txt'`)
- - `max_matches` - max number of matches to return when searching (default: `10`)
+ - `max_matches` - max number of matches to return when searching (default: `10`; `0` = no limit)
  - `xbmc_user` - username to login to XBMC web interface (default: `None`)
  - `xbmc_pass` - password to login to XBMC web interface (default: `None`)
  - `bw_list` - black- or white-list users and commands (default: `[('w','*','*')]`)
+ - `chat_ctrl` - set to `True` to enable `die` and `reboot` (default: `False`)
+ - `private_domain` - set to `True` to only accept PMs from Sibyl's XMPP domain, or pass a string to specify a domain (default: `False`)
 
 # <a name="fun-xbmc"></a>Function: xbmc
 

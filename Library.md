@@ -31,5 +31,6 @@ import pickle
 with open('sibyl_lib.pickle','r') as f:
   lib = pickle.load(f)
 
-print lib['lib_last_rebuilt']
+lib.keys()
+lib['lib_last_rebuilt']
 ```

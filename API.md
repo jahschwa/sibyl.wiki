@@ -44,6 +44,7 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `xbmc_pass` - password to login to XBMC web interface (default: `None`)
  - `bw_list` - black- or white-list users and commands (default: `[('w','*','*')]`)
  - `chat_ctrl` - set to `True` to enable `die` and `reboot` (default: `False`)
+ - `ping_freq` - set to an integer to ping the server at that interval (default: `None`)
  - `private_domain` - set to `True` to only accept PMs from Sibyl's XMPP domain, or pass a string to specify a domain (default: `False`)
  - `res` - XMPP resources, default is the name of the class (i.e. `'SibylBot'`)
 

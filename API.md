@@ -39,6 +39,7 @@ A sub-class of `JabberBot` with convenient default functionality.
  - `log_file` - file to use for errors and debug info (default: `'/var/log/sibyl.log'`)
  - `lib_file` - file to use to store the pickled library (default: `'sibyl_lib.pickle'`)
  - `bm_file` - file to use for storing bookmarks in plaintext (default: `'sibyl_bm.txt'`)
+ - `note_file` - file to use for storing notes in plaintext (default: `'sibyl_note.txt'`)
  - `max_matches` - max number of matches to return when searching (default: `10`; `0` = no limit)
  - `xbmc_user` - username to login to XBMC web interface (default: `None`)
  - `xbmc_pass` - password to login to XBMC web interface (default: `None`)

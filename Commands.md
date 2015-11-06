@@ -43,9 +43,9 @@ Toggles the fullscreen GUI.
 Simple test to make sure the bot is working. Sibyl responds with `Hello World!`.
 
 ### help
-`sibyl help`
+`sibyl help [command]`
 
-Print short help text for every command.
+If no arguments are passed, print short help text for every command. Otherwise print the help text only for `command`.
 
 ### hop
 `sibyl hop [small|big] [back|forward]`
@@ -56,6 +56,11 @@ Hop forward or backward based on XBMC's configured hop distances. The defaults a
 `sibyl info`
 
 Responds with info about the currently playing file. Includes type, current time, and file name.
+
+### join
+`sibyl join [roomJID] [nick] [pass]`
+
+If no arguments are passed (i.e. `sibyl join`), it behaves like `rejoin`. Otherwise, it joins the MUC specified by `roomJID`. Sibyl's nickname in the room will be `nick`, or `NICKNAME` if none is specified. Optionally you can specify a password for the room with `pass`. This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
 ### jump
 `sibyl jump [item#]`
@@ -115,6 +120,29 @@ Play a random audio file. If `search` is provided, the random file is chosen fro
 
 Reboot the bot using the init script. Specifically calls `service sibyl restart`. This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
+### redo
+`sibyl redo`
+
+Execute the last command again (i.e. the most recent command that was not `redo`). Can be called multiple times in succession. NOTE: as currently implemented, this is global, so using Sibyl in more than one chat room or in a room and private chat could result in unexpected behavior.
+
+### rejoin
+`sibyl rejoin`
+
+Rejoins the MUC specified in the `run_forever` command.
+
+### remote
+`sibyl remote [udlreb...]`
+
+Behaves like a remote, pressing the buttons in the order specified. Options:
+ - `u` - up
+ - `d` - down
+ - `l` - left
+ - `r` - right
+ - `e` - enter
+ - `b` - back
+
+For example, `sibyl remote de` presses down then enter.
+
 ### restart
 `sibyl restart`
 
@@ -150,6 +178,17 @@ Open the given URL using a video Add-On. You must have the relevant XBMC addon i
  - YouTube
  - Twitch TV Live
 
+### subtitles
+`sibyl subtitles (info|on|off|next|prev|set) [index]`
+
+Controls the subtitle track being used in the currently playing video. Subtitles are always displayed in the format `track# - language - name`. This command has the following options:
+ - `info` - reply with a list of all subtitles (current track inside `()`)
+ - `on` - turn on subtitles
+ - `off` - turn off subtitles
+ - `next` - change to the next subtitle track (by track#)
+ - `prev` - change to the previous subtitle track (by track#)
+ - `set` - change to the track specified by `index`
+
 ### tv
 `sibyl tv [command]`
 
@@ -169,6 +208,11 @@ Same as `audio` but uses `video_dirs` to search.
 `sibyl videos search1 [search2 search3 ...] [item#]`
 
 Same as `audios` but uses `video_dirs` to search.
+
+### volume
+`sibyl volume [percent]`
+
+If no arguments are passed, returns the current volume as a percent. If a number is passed in [0,100] it sets the volume to the specified `percent`.
 
 ### wiki
 `sibyl wiki topic`

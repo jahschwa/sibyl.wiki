@@ -95,6 +95,17 @@ Responds with some basic network info. Could be helpful if you have dynamic DNS 
 
 Play the next file in the playlist.
 
+### note
+`sibyl note (show|add|playing|remove) [body|num]`
+
+Unlike bookmarks, notes can contain anything you want. Sibyl can remember any number of notes, and display notes matching a search term. Notes are stores in a text file specified by `note_file`. This command has the following options:
+ - `show` - show all notes
+ - `show body` - show all notes containing the search text `body`
+ - `add body` - add a note with `body` as its text
+ - `playing` - adds a note containing the currently playing file info
+ - `playing body` - adds a note with file info added after `body`
+ - `remove num` - removes the note with index `num`
+
 ### pause
 `sibyl pause`
 

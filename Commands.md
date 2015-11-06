@@ -1,6 +1,54 @@
 # Command Syntax and Explanations
 Basic help is avaiable with `sibyl help`. Optional arguments are listed inside `[]`. Note that prefacing commands with the bot's `NICKNAME` (default `sibyl`) is only necessary in a MUC.
 
+## Overview
+This is the output of running `sibyl help`:
+
+* allmusic: play all music on the SCHWA 16G (orange) flash drive
+* audio: search and play a single audio file - audio [include -exclude]
+* audios: search and open a folder as a playlist - audios [include -exclude] [track#]
+* bookmark: manage bookmarks - bookmarks [show|set|remove] [name]
+* die: kill sibyl
+* echo: echo some text
+* fullscreen: toggle fullscreen
+* git: return a link to the github page
+* hello: reply if someone says hello
+* hop: move forward or back - hop [small|big] [back|forward]
+* info: display info about currently playing file
+* join: join a MUC - [roomJID nick pass]
+* jump: jump to an item# in the playlist - jump #
+* library: control media library - library (info|load|rebuild|save)
+* lights: control the living room light - lights [on|off|toggle|status]
+* logging: set the log level - log (critical|error|warning|info|debug|clear)
+* network: reply with some network info
+* next: go to next playlist item
+* note: add a note - note (show|add|playing|remove) [body|num]
+* pause: if xbmc is playing, pause
+* play: if xbmc is paused, resume playing
+* prev: go to previous playlist item
+* random: play random song - random [include -exclude]
+* reboot: restart sibyl
+* redo: execute the last command again
+* rejoin: rejoin the configured MUC
+* remote: execute remote buttons in order - remote (lrudeb)[...]
+* restart: start playing again from 0:00
+* resume: resume playing a playlist - resume [name] [next]
+* search: search all paths for matches - search [include -exclude]
+* seek: go to a specific time - seek [hh:]mm:ss
+* stop: if xbmc is playing, stop
+* stream: stream from [YouTube, Twitch (Live)] - stream url
+* subtitles: change the subtitles - subtitles (info|on|off|next|prev|set) [index]
+* tv: pass command to cec-client - tv (on|standby|as)
+* ups: get latest UPS tracking status - sibyl ups number
+* video: search and play a single video - video [include -exclude]
+* videos: search and open a folder as a playlist - videos [include -exclude] [track#]
+* viki: VIKI IS OBSOLETE
+* volume: set the player volume percentage - volume %
+* wiki: return a link and brief from wikipedia - wiki title
+
+## Details
+Detailed usage explanations for each command are provided below.
+
 ### audio
 `sibyl audio search1 [search2 search3 ...]`
 

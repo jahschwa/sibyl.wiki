@@ -27,7 +27,7 @@ def foo(bot,mess,args):
 
 Functions using `@botcmd` must accept 3 parameters as shown above. The `bot` parameter is the `SibylBot` object itself. The `mess` parameter is an XMPPPy `Message` object. The `args` parameter is a string containing the message text that invoked the command, but not including the command name itself. If you return a string from the function, it will be sent as a reply to the user who invoked the command. These functions must have unique names across every plug-in. Duplicates will be overwritten in no particular order.
 
-# botfunc
+## botfunc
 
 Adds the function as an attribute of the bot itself. This is useful for cases where other plug-ins may want to use a function. For example, the `xbmc_active_player` function from `xbmc.py` is added as a member function of the bot. This means the function can be called from any plug-in with `bot.xbmc_active_player()`. Functions using `@botfunc` are never called by the bot; they are only potentially called by plug-ins.
 
@@ -41,7 +41,7 @@ def get_config(bot,opt):
 
 The bot is always passed as the first parameter, but other than that functions using `@botfunc` can define whatever additional parameters they like. These functions must have unique names across all plug-ins. Duplicates will be overwritten in no particular order.
 
-# botinit
+## botinit
 
 The function will be run during the initialisation of the bot. This is useful for initialising variables or reading data files. These functions are run in `__init__` inside `jabberbot.py`.
 
@@ -55,15 +55,15 @@ def init(bot):
 
 These functions must accept exactly 1 parameter, which is the bot itself. Also note that `@botinit` functions are called after config values have already been loaded. Init functions from multiple plug-ins are not guaranteed to execute in a specific order.
 
-# botmucs
+## botmucs
 
 The function is run upon successfully joining a MUC. This decorator should be largely irrelevant to most developers and is mostly intended for use inside `sibylbot.py`. These functions are run inside `_muc_join_success` inside `jabberbot.py`.
 
-# botmucf
+## botmucf
 
 Same as `botmucs` but upon failing to join a room. Is run inside `_muc_join_failure` inside `jabberbot.py`.
 
-# botmsg
+## botmsg
 
 The function will be run upon receiving an XMPP message stanza. This could be used to implement custom triggers, for example. These functions are run in `callback_message` inside `jabberbot.py`.
 
@@ -78,7 +78,7 @@ def replace(bot,mess,text):
 
 These functions must accept exactly 3 parameters: `bot` is the bot itself, `mess` is an XMPPpy `Message` object, and `text` is `None` if no command will be run or a string containing the command name and args. Thus functions can decide not to execute if the invoking message will run a command.
 
-# botpres
+## botpres
 
 The function will be run upon receiving an XMPP presence stanza. This can be used, for example, to track the status of users or subscriptions. These functions are called in `callback_presence` inside `jabberbot.py`.
 
@@ -93,7 +93,7 @@ def hello(bot,pres):
 
 They must accept exactly 2 parameters: `bot` is the bot itself and `pres` is an XMPPpy `Presence` object. Also relevant for users working with presence stanzas is the dictionary `bot.seen`.
 
-# botidle
+## botidle
 
 The function will be called in the bot's idle loop, or approximately once per second. This can be used to trigger events at specific times. These functions are called in `idle_proc` inside `jabberbot.py`.
 
@@ -110,7 +110,7 @@ def chime(bot):
 
 The function must accept only one parameter, which is the bot itself. Functions using `@botidle` should not take long to execute, or else the bot may become slow to respond to messages.
 
-# botconf
+## botconf
 
 The function will return a list of config options that Sibyl will then look for in the config file. These functions are called in `__init__` inside `sibylbot.py`. The config values specified by functions using `@botconf` will all be set to default or read from the config file before `@botinit` functions are called.
 

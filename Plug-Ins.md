@@ -46,7 +46,7 @@ The bot is always passed as the first parameter, but other than that functions u
 The function will be run during the initialisation of the bot. This is useful for initialising variables or reading data files. These functions are run in `__init__` inside `jabberbot.py`.
 
 ```
-from jabberbot import botinit
+from sibyl.jabberbot import botinit
 
 @botinit
 def init(bot):
@@ -68,7 +68,7 @@ Same as `botmucs` but upon failing to join a room. Is run inside `_muc_join_fail
 The function will be run upon receiving an XMPP message stanza. This could be used to implement custom triggers, for example. These functions are run in `callback_message` inside `jabberbot.py`.
 
 ```
-from jabberbot import botmsg
+from sibyl.jabberbot import botmsg
 
 @botmsg
 def replace(bot,mess,text):
@@ -83,7 +83,7 @@ These functions must accept exactly 3 parameters: `bot` is the bot itself, `mess
 The function will be run upon receiving an XMPP presence stanza. This can be used, for example, to track the status of users or subscriptions. These functions are called in `callback_presence` inside `jabberbot.py`.
 
 ```
-from jabberbot import botpres
+from sibyl.jabberbot import botpres
 
 @botpres
 def hello(bot,pres):
@@ -99,7 +99,7 @@ The function will be called in the bot's idle loop, or approximately once per se
 
 ```
 import time
-from jabberbot import botidle
+from sibyl.jabberbot import botidle
 
 @botidle
 def chime(bot):
@@ -115,7 +115,7 @@ The function must accept only one parameter, which is the bot itself. Functions 
 The function will return a list of config options that Sibyl will then look for in the config file. These functions are called in `__init__` inside `sibylbot.py`. The config values specified by functions using `@botconf` will all be set to default or read from the config file before `@botinit` functions are called.
 
 ```
-from sibylbot import botconf
+from sibyl.sibylbot import botconf
 
 def conf(bot):
   return [{'name':'foo','default':'bar'},

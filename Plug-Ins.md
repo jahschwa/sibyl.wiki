@@ -25,7 +25,7 @@ def foo(bot,mess,args):
   return 'Message from %s with args %s' % (frm,args)
 ```
 
-Functions using `@botcmd` must accept 3 parameters as shown above. The `bot` parameter is the `SibylBot` object itself. The `mess` parameter is an XMPPPy `Message` object. The `args` parameter is a string containing the message text that invoked the command, but not including the command name itself. If you return a string from the function, it will be sent as a reply to the user who invoked the command. These functions must have unique names across every plug-in. Duplicates will be overwritten in no particular order.
+Functions using `@botcmd` must accept 3 parameters as shown above. The `bot` parameter is the `SibylBot` object itself. The `mess` parameter is an [XMPPpy Message object](http://xmpppy.sourceforge.net/apidocs/xmpp.protocol.Message-class.html). The `args` parameter is a string containing the message text that invoked the command, but not including the command name itself. If you return a string from the function, it will be sent as a reply to the user who invoked the command. These functions must have unique names across every plug-in. Duplicates will be overwritten in no particular order.
 
 ## botfunc
 
@@ -76,7 +76,7 @@ def replace(bot,mess,text):
     return 's/emacs/vi/'
 ```
 
-These functions must accept exactly 3 parameters: `bot` is the bot itself, `mess` is an XMPPpy `Message` object, and `text` is `None` if no command will be run or a string containing the command name and args. Thus functions can decide not to execute if the invoking message will run a command.
+These functions must accept exactly 3 parameters: `bot` is the bot itself, `mess` is an [XMPPpy Message object](http://xmpppy.sourceforge.net/apidocs/xmpp.protocol.Message-class.html), and `text` is `None` if no command will be run or a string containing the command name and args. Thus functions can decide not to execute if the invoking message will run a command.
 
 ## botpres
 
@@ -91,7 +91,7 @@ def hello(bot,pres):
     return 'Hello %s!' % pres.getFrom()
 ```
 
-They must accept exactly 2 parameters: `bot` is the bot itself and `pres` is an XMPPpy `Presence` object. Also relevant for users working with presence stanzas is the dictionary `bot.seen`.
+They must accept exactly 2 parameters: `bot` is the bot itself and `pres` is an [XMPPpy Presence object](http://xmpppy.sourceforge.net/apidocs/xmpp.protocol.Presence-class.html). Also relevant for users working with presence stanzas is the dictionary `bot.seen`.
 
 ## botidle
 

@@ -1,7 +1,7 @@
 Sibyl plug-ins are simple python scripts. Their filename must end in `.py` in
 order for Sibyl to load them. Plug-in files can contain anything, such as extra
-helper functions. But only functions using one of Sibyl's decorators will be
-loaded by Sibyl. All decorators can be imported from `lib/decorators.py`, for
+helper functions. But sibyl will only load functions decorated via
+`lib.decorators`. All decorators can be imported from `lib/decorators.py`, for
 example `from lib.decorators import botcmd`. The most commonly used decorators
 are `botcmd`, `botinit`, and `botconf`. You should also take a look at the
 [Protocol][proto] page for information on the protocols API.
@@ -46,9 +46,11 @@ dictionaries with the following keys:
  - `parse` - a function to parse the value string to an object (default: `None`)
  - `valid` - a function to validate that the result of `parse` makes sense (default: None)
 
-Only the `name` field is required, all other fields are optional. Config
-options can then be accessed and modified using `bot.opt('my_age')`. For
-example:
+Only the `name` field is required, all other fields are optional. Sibyl
+automatically prepends the name of the plugin file to its config options for
+increased clarity and to prevent conflicts. Config options can then be accessed
+and modified using `bot.opt('plugin.my_age')`. Let's say the example below is in
+the file `age.py`.
 
 ```
 from lib.decorators import botconf
@@ -59,8 +61,13 @@ def conf(bot):
 
 @botcmd
 def age(bot,mess,args):
-  return bot.opt('my_age')
+  return bot.opt('age.my_age')
 ```
+
+One more quick note, the `general` plugin has the `config` command, which can be
+used in chat to view and edit config options. However, any option whose name
+ends with `'password'` will be redacted. Please use this convention to ensure
+passwords don't end up in chat.
 
 ### Parsing
 
@@ -75,12 +82,12 @@ def parse_age(conf,opt,val):
 ```
 
 Config parse functions must accept the 3 parameters shown above. The `conf`
-parameter is the `lib.config.Config` object. The `opt` parameter is the name
-of the config option being parsed. The `val` parameter is the value for that
-option, as a string, that was found in the config file. The function must return
-the parsed version of `val`. There are some pre-defined parse functions in
-`lib.config.Config` that you might find useful, namely `parse_bool` and
-`parse_int`.
+parameter is the `lib.config.Config` object. The `opt` parameter is the name of
+the config option being parsed. The `val` parameter is the value for that
+option, as a string, that was found in the config file. The function must
+return the parsed version of `val` or raise an exception if unable to parse it.
+There are some pre-defined parse functions in `lib.config.Config` that you
+might find useful, namely `parse_bool` and `parse_int`.
 
 These can be used easily, and would be specified in the `@botconf` function, for
 example by adding the following to the returned dictionary:
@@ -104,8 +111,8 @@ Config valid functions must accept the 2 parameters shown above. The `conf`
 parameter is the `lib.config.Config` object. The `val` parameter is the value
 for the current config option, already parsed if needed. The function must
 return `True` or `False`. There are some pre-defined valid functions in
-`lib.config.Config` that you might find useful, namely `valid_ip`, `valid_file`,
-and `valid_dir`.
+`lib.config.Config` that you might find useful, namely `valid_ip`,
+`valid_rfile`, `valid_wfile`, and `valid_dir`.
 
 We would specify the above validator function inside the `@botconf` function by
 adding the following to the dictionary: `'valid':valid_age`.
@@ -113,19 +120,27 @@ adding the following to the dictionary: `'valid':valid_age`.
 ## Running Another Command
 
 Sometimes it is conventient to run a chat command from inside a plug-in. To make
-this easier, Sibyl has the `run_cmd` method. A trivial example is shown below.
+this easier, Sibyl has the `run_cmd` method. An example is shown below.
 
 ```
 import time
+from lib.protocol import Message
 from lib.decorators import botcmd
 
 @botcmd
 def tellall(bot,mess,args):
   """tell all users something next time they join the room"""
-  
-  users = mess.get_from().get_room().get_occupants()
+
+  if mess.get_type()!=Message.GROUP:
+    return 'This command only works in rooms'
+
+  proto = mess.get_protocol()
+  frm = mess.get_from()
+
+  users = proto.get_occupants(frm.get_room())
   for user in users:
-    bot.run_cmd('tell',[args],mess)
+    if user!=frm:
+      bot.run_cmd('tell',[args],mess)
 ```
 
 The `run_cmd` function has 1 required argument and 2 optional kwargs. The first
@@ -135,13 +150,13 @@ to pass a `Message` object to the command (default `None`).
 
 Note that many `@botcmd` functions return a string that would normally be sent
 to the user. If you want this to happen while using `run_cmd`, you must catch
-its return value and either return it or send it yourself.
+its return value and either return it in your command or send it yourself.
 
 ## Dependencies
 
 Many plug-ins may require others to work. For example, the bookmark plugin
 couldn't do much without library or xbmc. There are two ways to specify this,
-both simply special variables.
+both simply special global variables commonly located near the top of a file.
 
 ```
 __depends__ = ['library','bookmark']

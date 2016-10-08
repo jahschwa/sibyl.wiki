@@ -4,10 +4,8 @@ It can be very helpful to be able to black- or white-list users and for certain
 commands. Sibyl allows such rules to be created using the `bw_list` param at
 bot instantiation.
 
-**NOTE:** You should use "real" JIDs for the black/white list. For example, in
-a MUC, I might appear as `room@mucserver.com/nickname` even though I'm logged
-in as `user@myserver.com`. In general you should specify entries using the
-"real" (latter) example.
+**NOTE:** When using XMPP, you should use "real" JIDs for the black/white list.
+For more details see the `Notes` section on the [XMPP Protocol page][xmpp].
 
 ### Syntax
 
@@ -86,3 +84,5 @@ admin_usrs = admin@server.com,someone@server.com
 bw_list = b %(admin_cmds)s *;
           w * %(admin_usrs)s
 ```
+
+ [xmpp]: https://github.com/TheSchwa/sibyl/wiki/XMPP#notes

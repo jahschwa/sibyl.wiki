@@ -3,30 +3,38 @@ work, you must activate XBMC's JSON-RPC interface as described [here][json].
 Some features of this plug-in are not available without the `library` plug-in.
 You must set the `xbmc_ip` config option in order to use this plug-in.
 
+## Config
+
+- `xbmc_ip` - the IP address and port of XBMC (default: `127.0.0.1:80`)
+- `xbmc_user` - the username to login to XBMC (default: `None`)
+- `xbmc_pass` - the password to login to XBMC (default: `None`)
+
 ## Commands
 
-* `audio`: open a folder as a playlist - audios [include -exclude] [#track] [@match]
-* `audios`: search and open a folder as a playlist - audios [include -exclude] [track#]
-* `fullscreen`: toggle fullscreen
-* `hop`: move forward or back - hop [small|big] [back|forward]
-* `info`: display info about currently playing file
-* `jump`: jump to an item# in the playlist - jump #
-* `next`: go to next playlist item
-* `pause`: if xbmc is playing, pause
-* `play`: if xbmc is paused, resume playing
-* `prev`: go to previous playlist item
-* `random`: play random song - random [include -exclude]
-* `remote`: execute remote buttons in order - remote (lrudeb)[...]
-* `restart`: start playing again from 0:00
-* `search`: search all paths for matches - search [include -exclude]
-* `seek`: go to a specific time - seek [hh:]mm:ss
-* `stop`: if xbmc is playing, stop
-* `stream`: stream from [YouTube, Twitch (Live)] - stream url
-* `subtitles`: change the subtitles - subtitles (info|on|off|next|prev|set) [index]
-* `tv`: pass command to cec-client - tv (on|standby|as)
-* `video`: search and play a single video - video [include -exclude]
-* `videos`: search and open a folder as a playlist - videos [include -exclude] [track#]
-* `volume`: set the player volume percentage - volume %
+* [`audio`](#audio): open a folder as a playlist - audios [include -exclude] [#track] [@match]
+* [`audios`](#audios): search and open a folder as a playlist - audios [include -exclude] [track#]
+* [`fullscreen`](#fullscreen): toggle fullscreen
+* [`hop`](#hop): move forward or back - hop [small|big] [back|forward]
+* [`info`](#info): display info about currently playing file
+* [`jump`](#jump): jump to an item# in the playlist - jump #
+* [`next`](#next): go to next playlist item
+* [`pause`](#pause): if xbmc is playing, pause
+* [`play`](#play): if xbmc is paused, resume playing
+* [`prev`](#prev): go to previous playlist item
+* [`random`](#random): play random song - random [include -exclude]
+* [`remote`](#remote): execute remote buttons in order - remote (lrudeb)[...]
+* [`restart`](#restart): start playing again from 0:00
+* [`search`](#search): search all paths for matches - search [include -exclude]
+* [`seek`](#seek): go to a specific time - seek [hh:]mm:ss
+* [`stop`](#stop): if xbmc is playing, stop
+* [`stream`](#stream): stream from [YouTube, Twitch (Live)] - stream url
+* [`subtitles`](#subtitles): change the subtitles - subtitles (info|on|off|next|prev|set) [index]
+* [`tv`](#tv): pass command to cec-client - tv (on|standby|as)
+* [`video`](#video): search and play a single video - video [include -exclude]
+* [`videos`](#videos): search and open a folder as a playlist - videos [include -exclude] [track#]
+* [`volume`](#volume): set the player volume percentage - volume %
+
+---
 
 ### audio
 `sibyl audio search1 [search2 search3 ...]`
@@ -41,6 +49,8 @@ it with `-` as in `-string`. Quote phrases with spaces in them are also
 supported as in `"two words"` which will match `two words.mp3` but not
 `twowords.mp3`. Without quotes both would match.
 
+---
+
 ### audios
 `sibyl audios [include -exclude] [#track] [@match]`
 
@@ -50,10 +60,14 @@ index (e.g. `#12`). If the last parameter starts with `@` then XBMC begins
 playing at the matching file name (e.g. `s01e12`). In this case, if multiple
 files match the search, XBMC begins playing at the first file.
 
+---
+
 ### fullscreen
 `sibyl fullscreen`
 
 Toggles the fullscreen GUI.
+
+---
 
 ### hop
 `sibyl hop [small|big] [back|forward]`
@@ -62,32 +76,44 @@ Hop forward or backward based on XBMC's configured hop distances. The defaults
 are `small` and `back`, so calling `sibyl hop` is the same as `sibyl hop small
 back`.
 
+---
+
 ### info
 `sibyl info`
 
 Responds with info about the currently playing file. Includes type, current
 time, and file name. Information may not be accurate for some streams.
 
+---
+
 ### jump
 `sibyl jump [item#]`
 
 Jump to the specified item number in the playlist.
+
+---
 
 ### next
 `sibyl next`
 
 Play the next file in the playlist.
 
+---
+
 ### pause
 `sibyl pause`
 
 Pause the currently playing file.
+
+---
 
 ### play
 `sibyl play [path]`
 
 If no parameters are given, it resumes playing from pause. If a path is
 provided, XBMC attempts to play the file specified by `path`.
+
+---
 
 ### prev
 `sibyl prev`
@@ -98,11 +124,15 @@ _Implementation note_: this command actually does not use the "previous"
 command provided by XBMC as it exhibits unpredictable behavior on some systems.
 Instead, it finds the current playlist index and jumps to the one previous.
 
+---
+
 ### random
 `sibyl random [search1 search2 ...]`
 
 Play a random audio file. If `search` is provided, the random file is chosen
 using the same logic as in `audio`.
+
+---
 
 ### remote
 `sibyl remote [udlreb...]`
@@ -118,10 +148,14 @@ Behaves like a remote, pressing the buttons in the order specified. Options:
 
 For example, `sibyl remote de` presses down then enter.
 
+---
+
 ### restart
 `sibyl restart`
 
 Go back to the beginning of the current file (i.e. seek to 0:00).
+
+---
 
 ### search
 `sibyl search search1 [search2 search3 ...]`
@@ -129,15 +163,21 @@ Go back to the beginning of the current file (i.e. seek to 0:00).
 Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
 files and folders. This command does not interact with XBMC.
 
+---
+
 ### seek
 `sibyl seek [hh:m]m:ss`
 
 Seek to the given time in the current file.
 
+---
+
 ### stop
 `sibyl stop`
 
 Stop playing the current file.
+
+---
 
 ### stream
 `sibyl stream URL`
@@ -150,6 +190,8 @@ installed. Supported streams:
 
 You may want to install the [updated YouTube plugin][tube] rather than the
 official one installed from within XBMC.
+
+---
 
 ### subtitles
 `sibyl subtitles (info|on|off|next|prev|set) [index]`
@@ -165,6 +207,8 @@ command has the following options:
  - `prev` - change to the previous subtitle track (by track#)
  - `set` - change to the track specified by `index`
 
+---
+
 ### tv
 `sibyl tv [command]`
 
@@ -174,27 +218,27 @@ HDMI connected device. Sibyl has only been tested with `on`, `standby`, `as`,
 and `status`. Note that `as` means "Active Source" and changes the TV's input
 to be the HDMI connected to the device.
 
+---
+
 ### video
 `sibyl video search1 [search2 search3 ...]`
 
 Same as `audio` but uses `video_dirs` to search.
+
+---
 
 ### videos
 `sibyl videos search1 [search2 search3 ...] [item#]`
 
 Same as `audios` but uses `video_dirs` to search.
 
+---
+
 ### volume
 `sibyl volume [percent]`
 
 If no arguments are passed, returns the current volume as a percent. If a
 number is passed in `[0,100]` it sets the volume to the specified `percent`.
-
-## Config
-
-- `xbmc_ip` - the IP address and port of XBMC (default: `127.0.0.1:80`)
-- `xbmc_user` - the username to login to XBMC (default: none)
-- `xbmc_pass` - the password to login to XBMC (default: none)
 
 [json]: http://kodi.wiki/view/Webserver#Enabling_the_webserver
 [tube]: https://github.com/rasberryrabbit/plugin.video.youtube

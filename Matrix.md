@@ -13,9 +13,10 @@ This protocol requires the `matrix-client` package. You can get it in a few ways
 
 ### Required
 
- - `username` - the JID for Sibyl to use (without resource)
- - `password` - the account's password
- - `server` - your homeserver address
+ - `protocols` - include `matrix`
+ - `matrix.username` - user name for login
+ - `matrix.password` - the account's password
+ - `matrix.server` - your homeserver address
 
 ## Servers
 

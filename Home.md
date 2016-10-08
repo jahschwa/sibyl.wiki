@@ -7,10 +7,10 @@ Psycho-Pass. Please use the links to the right to browse the wiki!
 ### Setup
 
 For detailed setup instructions, see the `Setup` section of the [README][read].
-Currently Sibyl has only been tested on Linux, should run on Mac, and might not
-work on Windows. To run as a daemon, you can use the example `init` or
-`systemd` files. To run the script in a terminal, all you have to do is
-`python run.py` or specify a different config file
+Currently Sibyl has been tested on Ubuntu, Raspbmc, OSMC, and Windows 7. To run
+as a daemon, you can use the example `init` or `systemd` files. To run the
+script in a terminal, all you have to do is `python run.py`, optionally
+specifying a config file with `python run.py -c sibyl.conf`.
 
 ### Getting Started
 
@@ -42,18 +42,22 @@ done using this project's issue tracker. Otherwise try the following:
 
 ### Developers
 
-Sibyl is written in Python, specifically Python 2, although that may change in
-the future. See [Protocols][proto] and [Plug-Ins][plug] for more information on
-extending Sibyl. To contribute please fork and create a pull request. What
-follows is a brief outline of the files and directories:
+Sibyl is written in Python, specifically Python 2. See [Protocols][proto] and
+[Plug-Ins][plug] for more information on extending Sibyl. To contribute please
+fork and create a pull request. What follows is a brief outline of the files
+and directories:
 
 - `cmds/` - contains Python scripts with chat commands
   - `cmds/custom/` - (not tracked by git) contains user-defined chat commands
-- `data/` - default directory for files including log, library, etc.
+- `data/` - (not tracked by git) default directory for user data e.g. logs
+- `example/` - various example scripts and configs
+- `init/` - sysv and systemd templates
 - `lib/` - python files that make sibyl work
   - `lib/config.py` - config file parsing and management
   - `lib/decorators.py` - decorators for chat commands, config, and hooks
+  - `lib/log.py` - custom logging wrapper to identify plugins
   - `lib/protocol.py` - base classes for chat protocols
+  - `lib/sibylbot.py` - main script containing the SibylBot class
   - `lib/util.py` - general functions that don't fit anywhere else
 - `protocols/` - chat protocol plug-ins
 - `tests/` - very basic unit tests (currently un-maintained)
@@ -62,14 +66,13 @@ follows is a brief outline of the files and directories:
 - `TODO.txt` - TODO tracking for developers
 - `installdeps.sh` - installs dependencies
 - `run.py` - run the bot e.g. `python run.py`
-- `sibyl.conf.defauly` - default config file for users to edit
-- `sibyl.init` - example `init` script
-- `sibyl.sh` - wrapper to fork the process (used in the init script)
-- `sibylbot.py` - main script containing the SibylBot class
+- `sibyl.conf` - (not tracked by git) default name for the config file
+- `sibyl.conf.default` - default config file for users to edit
+- `sibyl.sh` - wrapper to fork the process (used in the sysv script)
 
 [hubot]: https://github.com/github/hubot
 [jab]: https://sourceforge.net/projects/pythonjabberbot/
 [read]: https://github.com/TheSchwa/sibyl/blob/master/README.md
-[proto]: https://github.com/TheSchwa/sibyl/wiki/Protocols
-[plug]: https://github.com/TheSchwa/sibyl/wiki/Plug-Ins
+[proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
+[plug]: https://github.com/TheSchwa/sibyl/wiki/Dev-Plug-Ins
 [bw]: https://github.com/TheSchwa/sibyl/wiki/BW-List

@@ -55,25 +55,44 @@ not in `disable`.
 
 ## Commands
 
+* `about`: list version and loaded plugins
 * `git`: return a link to the github page
 * `hello`: reply if someone says hello
 * `help`: respond with help info - help [command]
 * `redo`: execute the last command again
+* `last`: respond with the text of the last command that was executed
+* `errors`: list errors encountered on bot startup
+
+---
+
+### about
+`sibyl about`
+
+Respond with version and plug-in info.
+
+---
 
 ### git
 `sibyl git`
 
 Returns a link to the github project page.
 
+---
+
 ### hello
 `sibyl hello`
 
 Simple test to make sure the bot is working. Sibyl responds with `Hello World!`.
 
+---
+
 ### help
 `sibyl help [command]`
 
-If no arguments are passed, print short help text for every command. Otherwise print the help text only for `command`.
+If no arguments are passed, print short help text for every command. Otherwise
+print the help text only for `command`.
+
+---
 
 ### redo
 `sibyl redo`
@@ -81,3 +100,18 @@ If no arguments are passed, print short help text for every command. Otherwise p
 Execute the last command again (i.e. the most recent command that was not
 `redo`). Can be called multiple times in succession. Every user's last command
 is tracked separately.
+
+---
+
+### last
+`sibyl last`
+
+Respond with the last command the user executed.
+
+---
+
+### errors
+`sibyl errors`
+
+List any errors encountered during bot startup. This will mostly include
+non-fatal config file errors.

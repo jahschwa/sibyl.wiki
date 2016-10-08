@@ -1,12 +1,26 @@
 This plug-in maintains a media "library" of audio and video files and
 directories to speed up searching. The first time you start Sibyl, it will
-browse through everything in `audio_dirs` and `video_dirs` to build the
-library. Sibyl will not be able to find any files that are created after the
-library is built. To find new files, simply use the `library rebuild` command.
+browse through everything in `library.audio_dirs` and `library.video_dirs` to
+build the library. Sibyl will not be able to find any files that are created
+after the library is built. To find new files, simply use the `library rebuild`
+command.
+
+## Dependencies
+
+* [smbc][samba] - (OPTIONAL) python samba bindings - `pip install pysmbc`
+
+## Config
+
+* `library.lib_file` - file in which to store the library (default `data/sibyl_lib.pickle`)
+* `library.audio_dirs` - directories to search for audio files (default `[]` i.e. none)
+* `library.video_dirs` - directories to search for video files (default `[]` i.e. none)
+* `library.max_matches` - max number of search results to return (default `10`; `0` is unlimited)
 
 ## Commands
 
-* `library`: control media library - library (info|load|rebuild|save)
+* [`library`](#library): control media library - library (info|load|rebuild|save)
+
+---
 
 ### library
 `sibyl library [info|load|rebuild|save]`
@@ -22,23 +36,39 @@ saved using python's `pickle` module.
 
 ## Specifying Library Search Paths
 
-The parameters `audio_dirs` and `video_dirs` are lists of directories. Each
-entry can either be a local path on the machine running sibyl, or a samba
-share. In the below example the first line is a local folder, the second is a
-samba share that does not require a password, and the last is a samba share
-that needs a password. Each entry must be separated by a semi-colon.
+The parameters `library.audio_dirs` and `library.video_dirs` are lists of
+directories. Each entry can either be a local path on the machine running
+sibyl, or a samba share. In the below example the first line is a local folder,
+the second is a samba share that does not require a password, and the last is a
+samba share that needs a password. Each entry must be separated by a
+semi-colon.
 
 ```
-VIDEO_DIRS = /media/flashdrive/videos;
-             MEDIA,videos;
-             LAPTOP,videos,user,pass
+library.video_dirs = /media/flashdrive/videos;
+                     MEDIA,videos;
+                     LAPTOP,videos,user,pass
 ```
 
 It shouldn't be a big deal if there are audio files in the folders in
-`video_dirs` or if there are video files in the folders in `audio_dirs`. They
-will likely play without issue. The separation between types exists due to both
-the way XBMC interacts with file types (it has different players and playlists)
-and for commands that want to distinguish between the two.
+`library.video_dirs` or if there are video files in the folders in
+`library.audio_dirs`. They will likely play without issue. The separation
+between types exists due to both the way XBMC interacts with file types (it has
+different players and playlists) and for commands that want to distinguish
+between the two.
+
+## Unicode Considerations
+
+If you have file names that use characters outside of the ASCII set, you need to
+make certain your [locale is set correctly][locale]. Barring that, you can force
+it manually by starting Sibyl for example with `LANG=en_US.UTF-8 python run.py`.
+You can also check how python is interpreting file names with:
+
+`python -c "import sys; print sys.getfilesystemencoding()"`
+
+If it returns something other than `UTF-8` then you're likely to have a problem.
+Both the init script `init/sibyl.init` and the systemd unit `init/sibyl.service`
+in this repository already set the locale manually, so if you use either of them
+to start sibyl you shouldn't encounter this problem anyway.
 
 ## Advanced Info
 
@@ -65,3 +95,6 @@ with open('sibyl_lib.pickle','r') as f:
 lib.keys()
 lib['lib_last_rebuilt']
 ```
+
+ [samba]: https://bitbucket.org/nosklo/pysmbclient/src/057512c24175?at=default
+ [locale]: https://wiki.archlinux.org/index.php/locale

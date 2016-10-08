@@ -46,10 +46,10 @@ def foo(bot,mess,args):
   frm = mess.get_from().get_name()
   return 'Message from %s with args %s' % (frm,args)
 
-@botcmd(name='explode',hidden=True,chat_ctrl=True)
+@botcmd(name='explode',hidden=True,ctrl=True)
 def this_name_doesnt_matter(bot,mess,args):
   bot.explode_time = time.time()+random.randint(0,600)
-  bot.fuse_lighter = mess.get_from().get_name()
+  bot.fuse_lighter = mess.get_from()
 
 @botinit
 def init(bot):
@@ -61,8 +61,8 @@ def init(bot):
 def check(bot):
   if not bot.explode_time:
     return
-  if bot.explode_time<=time.time()
-    bot.protocol.send('BOOM!',bot.fuse_lighter)
+  if bot.explode_time<=time.time():
+    bot.send('BOOM!',bot.fuse_lighter)
     bot.quit('Sibyl exploded')
 ```
 
@@ -85,7 +85,7 @@ from lib.decorators import botfunc
 
 @botfunc
 def reply(bot,text,mess):
-  bot.protocol.send(text,mess.get_from())
+  bot.send(text,mess.get_from())
 ```
 
 The bot is always passed as the first parameter, but other than that functions
@@ -97,7 +97,7 @@ overwritten in no particular order.
 
 The function will be run during the initialisation of the bot. This is useful
 for initialising variables or reading data files. These functions are run in
-`__init__` inside `jabberbot.py`.
+`__init__` inside `sibylbot.py`.
 
 ```
 from lib.decorators import botinit
@@ -140,23 +140,26 @@ from lib.decorators import botinit,botcon,botcmd
 
 @botinit
 def init(bot):
-  bot.add_var('last_connect')
+  bot.add_var('last_connect',{})
 
 @botcon
-def connected(bot):
-  bot.last_connect = time.time()
+def connected(bot,proto):
+  bot.last_connect[proto] = time.time()
 
 @botcmd
 def uptime(bot,mess,args):
-  return 'Connected since '+time.asctime(time.localtime(bot.last_connect))
+  t = time.asctime(time.localtime(bot.last_connect[proto]))
+  return 'Connected since '+t
 ```
 
-These functions must accept exactly 1 parameter, which is the bot itself.
+These functions must accept 2 parameters. The first is the bot itself and the
+second is the name of the protocol that connected.
 
 ### botdiscon
 
 The function will run whenever the bot is disconnected from the chat server.
-This includes failing a reconnection attempt.
+This includes failing a reconnection attempt. We'll call the below example
+`discon.py` for purposes of config names.
 
 ```
 import time
@@ -164,20 +167,20 @@ from lib.decorators import botconf,botdiscon
 
 @botconf
 def conf(bot):
-  return {'name':'discon_log',
+  return {'name':'file',
           'default':'data/sibyl_discon.log',
           'valid':bot.conf.valid_file}
 
 @botdiscon
-def log(bot,e):
-  with open(bot.opt('discon_log'),'a') as f:
+def log(bot,proto,e):
+  with open(bot.opt('discon.file'),'a') as f:
     f.write('%s | %s\n' % (time.asctime(),e.__class__.__name__))
 ```
 
-These functions must accept exactly 2 parameters. The first is the bot itself,
-and the second is the exception raised by the disconnect. It can be any of:
-`ConnectFailure`, `PingTimeout`, `ServerShutdown` which can be imported from
-`lib.protocol`.
+These functions must accept exactly 3 parameters. The first is the bot itself,
+the second is the name of the protocol that disconnected, and the third is the
+exception raised by the disconnect. It can be any of: `ConnectFailure`,
+`PingTimeout`, `ServerShutdown` which can be imported from `lib.protocol`.
 
 ### botrecon
 
@@ -190,20 +193,21 @@ from lib.decorators import botinit,botrecon,botcmd
 
 @botinit
 def init(bot):
-  bot.add_var('recon_attempts',0)
+  bot.add_var('recon_attempts',{})
 
 @botrecon
-def count(bot):
-  bot.recon_attempts += 1
-  if bot.recon_attempts>5:
-    bot.quit('Failed to reconnect after 5 attempts.')
+def count(bot,proto):
+  bot.recon_attempts[proto] += 1
+  if bot.recon_attempts[proto]>5:
+    bot.quit('Protocol %s failed to reconnect after 5 attempts.' % proto)
 
 @botcon
-def reset(bot):
-  bot.recon_attempts = 0
+def reset(bot,proto):
+  bot.recon_attempts[proto] = 0
 ```
 
-These functions must accept exactly 1 parameter, which is the bot itself.
+These functions must accept 2 parameters. The first is the bot itself and the
+second is the name of the protocol that is attempting to reconnect.
 
 ### botrooms
 
@@ -216,11 +220,11 @@ from lib.decorators import botrooms
 @botrooms
 def announce(bot,room):
 
-  bot.protocol.send('All systems operational.',room)
+  bot.send('All systems operational.',room)
 ```
 
 These functions must accept exactly 2 parameters. The first is the `bot` itself,
-and the second is the `room` that was joined as a string.
+and the second is the `lib.protocol.Room` object that was joined.
 
 ### botroomf
 
@@ -249,7 +253,7 @@ from lib.protocol import Message
 def hello(bot,mess):
   if mess.get_status()[0]==Message.AVAILABLE:
     frm = mess.get_from()
-    bot.protocol.send('Welcome back %s!' % frm.get_name(),frm)
+    bot.send('Welcome back %s!' % frm.get_name(),frm)
 ```
 
 They must accept exactly 2 parameters: `bot` is the bot itself and `mess` is a
@@ -286,8 +290,8 @@ from lib.decorators import botmsg
 @botmsg
 def replace(bot,mess,cmd):
 
-  if 'emacs' in text.lower():
-    bot.protocol.send('s/emacs/vi/',mess.get_from())
+  if 'emacs' in mess.get_text().lower():
+    bot.send('s/emacs/vi/',mess.get_from())
 ```
 
 These functions must accept exactly 3 parameters: `bot` is the bot itself,
@@ -314,11 +318,20 @@ an alarm by constantly checking the current time.
 import time
 from lib.decorators import botidle
 
+@botinit
+def init(bot):
+  bot.add_var('last_chime')
+
 @botidle
 def chime(bot):
   t = time.localtime()
+  if t.tm_hour==bot.last_chime:
+    return
   if t.tm_min==0:
-    return 'Ding! It's %i o'clock!' % t.tm_hour
+    bot.last_chime = t.tm_hour
+    for proto in bot.protocols:
+      for room in proto.get_rooms(in_only=True):
+        proto.send("Ding! It's %i o'clock!" % t.tm_hour,room)
 ```
 
 The function must accept only one parameter, which is the bot itself. Functions
@@ -347,6 +360,7 @@ def valid(conf,val):
     return False
   if val>10:
     conf.log('warning','Option "myopt" cannot exceed 10')
+    return False
   return True
 
 def parse(conf,opt,val):
@@ -355,6 +369,8 @@ def parse(conf,opt,val):
 
 The function must accept exactly 1 parameter which is the bot itself. It must
 return a list of dictionaries defining config options. Each dictionary must
-have the keys `'name'` and `'default'`. Optionally they may also contain
-`'parse'` and `'valid'`. For more explanation see the `Adding Config Options`
-section above.
+have the key `'name'`. Optionally they may also contain `'default'`, `'req'`,
+`'parse'` and `'valid'`. For more explanation see [the config section on the
+Plug-Ins page][plug].
+
+ [plug]: https://github.com/TheSchwa/sibyl/wiki/Dev-Plug-Ins#adding-config-options

@@ -3,10 +3,17 @@ Sibyl can remember your position in playlists created via the `audios` or
 watching a TV series or catching up on a podcast. This plug-in requires the
 `xbmc` and `library` plug-ins.
 
+## Config
+
+* `bookmark.file` - file in which to store bookmarks (default `data/sibyl_bm.txt`)
+* `bookmark.resume_next` - whether to always skip to the next episode when resuming (default `False`)
+
 ## Commands
 
-* `bookmark`: manage bookmarks - bookmarks [show|set|remove] [name]
-* `resume`: resume playing a playlist - resume [name] [next]
+* [`bookmark`](#bookmark): manage bookmarks - bookmarks [show|set|remove] [name]
+* [`resume`](#resume): resume playing a playlist - resume [name] [next]
+
+---
 
 ### bookmark
 `sibyl bookmark [show|set|remove] [name]`
@@ -22,6 +29,8 @@ options:
  - `remove name` - deletes any bookmarks containing `name`
  - `remove *` - deletes all bookmarks
 
+---
+
 ### resume
 `sibyl resume [name] [next]`
 
@@ -30,10 +39,6 @@ Resume playing from the location denoted in a bookmark. Its behavior is as follo
  - `resume` - start playing from the most recently added bookmark
  - `resume name` - start playing from the bookmark that matches name
  - `resume [name] next` - as above, but start at the beginning of the next playlist item
-
-## Config
-
-* `bm_file` - file in which to store bookmarks (default `data/sibyl_bm.txt`)
 
 ## Creating a Bookmark
 

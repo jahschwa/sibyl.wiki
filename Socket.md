@@ -22,6 +22,40 @@ A command line environment with a working python 2 installation. Simply execute
 This starts a basic, threaded `socket` server inside sibyl. You can then use
 `client.py` to connect to the server and issue commands.
 
+## Dev
+
+If you want to interface with `sibyl_socket` it has a pretty simple message
+protocol. The general form of a message is:
+
+    <LENGTH> <TYPE> <TEXT>
+
+Where `LENGTH` is the length of the entire message excluding the `LENGTH` field
+itself as well as the separating space. For exmple:
+
+    7 1 hello
+
+And type is any of those defined in `sibyl_socket.ClientThread`. Their names and
+values are given below.
+
+    MSG_AUTH = 0
+    MSG_TEXT = 1
+
+If `sibyl_socket` is configured to require a password, then the very first thing
+a client sends must be:
+
+    <LENGTH> 0 <PASSWORD>
+
+Which will then yield any of the following response messages also defined in
+`sibyl_socket.ClientThread`:
+
+    6 0 OKAY
+    8 0 FAILED
+    6 0 NONE
+
+The first two should be obvious, noting that `sibyl_socket` will close the
+connection immediately after a failed authentication. The third indicates that
+`sibyl_socket` does not need a password.
+
 ## Credits
 
  - Author: [TheSchwa](https://github.com/TheSchwa)

@@ -1,9 +1,10 @@
 If you would like Sibyl to work with another chat protocol, you just have to
-subclass `Protocol` and `User` from `lib.protocols` and define the necessary
-functions. Some of this information is available in `lib/protocols.py` itself
-as comments. Refer to that file for javadoc-like function signatures. Together,
-the `Message`, `User`, `Room`, and `Protocol` classes provide an abstract API
-that allows Sibyl to interface with widely varying chat protocols.
+subclass `Protocol`, `User`, amd `Room` from `lib.protocols` and define the
+necessary functions. Some of this information is available in
+`lib/protocols.py` itself as comments. Refer to that file for javadoc-like
+function signatures. Together, the `Message`, `User`, `Room`, and `Protocol`
+classes provide an abstract API that allows Sibyl to interface with widely
+varying chat protocols.
 
 ## File
 
@@ -28,7 +29,7 @@ received from the server.
 
 A new message object has the following signature:
 
-`msg = Message(typ,frm,txt,status=None,msg=None,proto=None)`
+`msg = Message(typ,user,txt,status=None,msg=None,room=None)`
 
 The first field `typ` can be any of the following enums listed below, along
 with their purpose.
@@ -40,9 +41,9 @@ Message.GROUP     # messages from a chat room
 Message.ERROR     # error messages from the server itself
 ```
 
-The next field `frm` must be a sub-class of `User` and denotes who sent the
+The next field `user` must be a sub-class of `User` and denotes who sent the
 message. Then `txt` is the message body, which can be `str` or `unicode`. The
-last two parameters are only used for `Message.STATUS` messages. The `status`
+next two parameters are only used for `Message.STATUS` messages. The `status`
 argument can be any of the following enums listed below, along with their
 purpose.
 
@@ -56,10 +57,9 @@ Message.AVAILABLE   # user is available
 ```
 
 The next argument `msg` is for custom status text, e.g. `Back in 5 minutes` or
-`Listening to "Pachelbel's Canon"`. The final parameter `proto` is the name of
-the chat protocol that sent the message. In most cases you do not need to set
-this manually. On initialisation, a Message's protocol is automatically set
-using the filename in which the object was created.
+`Listening to "Pachelbel's Canon"`. The final parameter `room` is used if the
+message was sent from a Room, and should be a sub-class of the `Room` class. If
+the message was sent from a room this parameter must be set.
 
 ### Methods
 
@@ -68,43 +68,15 @@ A brief description of each method is given below. For signatures see
 be called with `Message.type_to_str()`.
 
 ```
-get_from()        # return the User sub-class that sent the message
+get_from()        # returns the Room if it exists else the User
+get_protocol()    # return the associated Protocol
+get_room()        # return the Room that the message was sent from (or None)
+get_status()      # return a tuple of (status enum, status message str)
 get_text()        # return the message body
-set_text(text)    # set the message body
 get_type()        # return the typ enum
-get_status()      # return the status enum
-get_protocol()    # return the name of the protocol
+get_user()        # return the User that sent the message
+set_text(text)    # set the message body
 type_to_str(typ)  # return a human-readable str for the given typ enum
-```
-
-## Room
-
-Most protocols do not need to sub-class this class, but you will have to use it
-when coding the others. A `Room` object is used to represent the name and
-associated protocol of a chat room. Two rooms are equal if they have the same
-name and protocol.
-
-### Creating a New Room
-
-A new room object has the following signature:
-
-`room = Room(name,nick=None,pword=None,proto=None)`
-
-The first field `name` is the identifier for the room. The next `nick` is the
-bot's nick name in the room. The next `pword` is the password used to join the
-room. The last `proto` is the same as in `Message`. The `nick` and `pword`
-parameters are only relevant when attempting to join a room.
-
-### Methods
-
-A bried description of each method is given below. For signatures see
-`lib/protoco.py`.
-
-```
-get_name()      # return the name of the room as a string
-get_nick()      # return the nick to use when joining
-get_password()  # return the password to use when joining
-get_protocol()  # return the name of the protocol associated with this room
 ```
 
 ## User
@@ -121,60 +93,117 @@ The signature for a new `User` is shown below. Note that the `User` class itself
 is abstract, and so cannot be directly instantiated. Only sub-classes can create
 an object, and so this guide will use `MyUser` as an example sub-class.
 
-`usr = MyUser(user,typ,proto=None)`
+`usr = MyUser(proto,user,typ,real=None)`
 
-The first field `user` is a user name (`str` or `unicode`). The second field
-`typ` is either `Message.PRIVATE` or `Message.GROUP` to denote whether this
-`User` is in a chat room or not. This is necessary since some protocols like
-XMPP change how usernames appear in chat rooms. The last field `proto` is the
-same as for `Message`.
+The first field `proto` is the Protocol object, which in most cases will just
+be `self` when creating a `MyUser` in your protocol. Next, `user` can be
+anything you want (`str`, `dict`, etc.) since only your protocol will
+instantiate user objects directly; the bot itself and plugins will use your
+protocol's `new_user()` method to create new users. The third field `typ` is
+either `Message.PRIVATE` or `Message.GROUP` to denote whether this `MyUser` is
+in a chat room or not. This is necessary since some protocols like XMPP change
+how usernames appear in chat rooms. The last field `real` is a `MyUser` object
+representing this user's "real" username (see Real Usernames below for
+details).
 
 Upon object instantiation, the `parse()` method is called, which is where you
-should set up the object. The `__init__()` method should not be overwritten, as
-it guarantees that the `real` instance variable is set to `None`. You are free
-to define any additional instance variables you need in the `parse()` method.
+should set up the object. The `__init__()` method should not be overwritten.
+You are free to define any additional instance variables you need in the
+`parse()` method.
 
 ### Methods
 
-Upon instantiation of a new `MyUser` the `parse()` method should read the `str`
-passed in the `user` argument and setup the object. Then the rest of the methods
-in the `User` class can be used to access information about the user. Methods
-and brief explanations are given below. For signatures see `lib/protocol.py`.
-The first group are the methods that must be overriden. The second group are
-already defined and available for use.
+Upon instantiation of a new `MyUser` the `parse()` method should read the
+`object` passed in the `user` argument and setup the object. Then the rest of
+the methods in the `User` class can be used to access information about the
+user. Methods and brief explanations are given below. For signatures see
+`lib/protocol.py`. The first group are the methods that must be overriden. The
+second group are already defined and available for use.
 
 ```
-parse(user,typ)   # should never be called manually (called on object init)
-get_name()        # return a human-friendly name for this User
-get_room()        # return the room this User is in or None
-get_base()        # return this User as a str without Resource/Device identifier
-__eq__(other)     # return True if this User is equal to other else False
-__str__()         # return this User as a str
+get_base()      # return a str representing this MyUser without Resource/Device
+get_name()      # return a human-friendly name for this MyUser
+parse(user)     # called automatically on object init
+__eq__(obj)     # return True if this MyUser is equal to obj else False
+__str__()       # return this MyUser as a str
 
-get_real()        # return a User respresenting this User's "real" username
-set_real(real)    # set this User's "real" username to be the User real
-get_protocol()    # return the name of the associated protocol
-__ne__()          # override the != operator to return the oposite of ==
+base_match(obj) # return True if obj is a MyUser and equal (ignoring resource)
+get_protocol()  # return the associated Protocol object
+get_real()      # return a MyUser respresenting this MyUser's "real" username
+get_type()      # return the type either Message.PRIVATE or Message.GROUP
+set_real(real)  # set this MyUser's "real" username
+__hash__()      # override so MyUser can be dict keys
+__ne__(obj)     # override the != operator to return the oposite of ==
+__repr__()      # override object representation
 ```
 
 ### Real Usernames
 
 Some protocols allow users to have custom nick names in chat rooms. Thus a
-message received from a user in a chat room can look like it is from a different
-person than if the same user had messaged us in private. However, it can be
-helpful for the bot to know both pieces of information. The nick name in order
-to reply correctly in the chat room, and the "real" user name for things such as
-chat command black/white listing. The `real` variable in a `User` object must
-always be set. If your protocol implements chat room nick names then code
-accordingly. Otherwise, simply use the below code snippet in the `parse()`
-function to ensure correct operation.
+message received from a user in a chat room can look like it is from a
+different person than if the same user had messaged us in private. However, it
+can be helpful for the bot to know both pieces of information. The nick name in
+order to reply correctly in the chat room, and the "real" user name for things
+such as chat command black/white listing. The `real` variable in a `User`
+object should be set whenever applicable. If your protocol implements chat room
+nick names then code accordingly. Otherwise, you can ignore the `real` arg,
+because by default `user1.get_real()` simply returns a reference to `user1`.
 
-`self.real = self`
+## Room
+
+Next you must sub-class the `Room` class, which is used to represent the name
+and associated protocol of a chat room. It also allows specifying a nick name
+and/or password when trying to join a room.
+
+### Creating a New Room
+
+A new room object has the following signature. Note that the `Room` class
+itself is abstract, and so cannot be directly instantiated. Only sub-classes
+can create an object, and so this guide will use `MyRoom` as an example
+sub-class.
+
+`room = MyRoom(proto,name,nick=None,pword=None)`
+
+The first field `proto` is the associated Protocol object. Next, `name` is the
+identifier for the room, which can be any object. As with `MyUser`, a `MyRoom`
+object will only be directly created by you in the protocol class. The bot and
+plugins will only create new rooms using your protocol's `new_room()` method.
+The next, `nick` is the bot's nick name in the room. The next `pword` is the
+password used to join the room. The `nick` and `pword` parameters are only
+relevant when attempting to join a room (i.e. from a plugin).
+
+### Methods
+
+A bried description of each method is given below. For signatures see
+`lib/protocol.py`.
+
+Upon instantiation of a new `MyRoom` the `parse()` method should read the
+`object` passed in the `name` argument and setup the object. Then the rest of
+the methods in the `Room` class can be used to access information about the
+room. Methods and brief explanations are given below. For signatures see
+`lib/protocol.py`. The first group are the methods that must be overriden. The
+second group are already defined and available for use.
+
+```
+get_name()      # return the name of the room as a string
+parse(name)     # called automatically on object init
+__eq__(obj)     # return True if this MyRoom is equal to obj else False
+
+get_nick()      # return the nick to use when joining (or None)
+get_password()  # return the password to use when joining (or None)
+get_protocol()  # return the associated Protocol object
+__hash__()      # override so MyRoom can be dict keys
+__ne__(obj)     # override the != operator to return the oposite of ==
+__repr__()      # override object representation
+__str__()       # return this MyRoom as a str
+```
 
 ## Protocol
 
 This is where the real work is done in translating from your chosen protocol to
-something Sibyl can understand.
+something Sibyl can understand. In most cases this just consists of translating
+similar but slightly different API calls from an existing chat library into
+Sibyl's protocols API.
 
 ### Creating a New Protocol
 
@@ -188,7 +217,7 @@ following instance variables:
 
 ```
 bot     # the SibylBot object that created this Protocol
-log     # the logging.Logger instance for use by this Protocol
+log     # the logging.Logger object for use by this Protocol
 ```
 
 Instead of overriding `__init__()` you should override the `setup()` method for
@@ -203,8 +232,8 @@ the `connect()` method and checks for success. It then joins any rooms listed
 in the `rooms` config option using `join_room()`. Finally, Sibyl sits in a
 while loop constantly calling the `process()` methods of every protocol. When
 the protocol receives messages it processes them, converting relevant info into
-`Message` and `User` objects, and finally sending them to sibyl for processing
-with `bot._cb_message()`.
+`Message`, `User`, and `Room` objects, and finally sending them to sibyl for
+processing with `bot._cb_message()`.
 
 Sibyl is built expecting the protocol to queue messages asynchronously in the
 background, which are then retrieved synchronously via `process()`. If your
@@ -221,25 +250,30 @@ method signatures. The first group are the methods that must be overriden. The
 second group are already defined and available for use.
 
 ```
-setup()                     # setup the Protocol (bot and log already defined)
+broadcast(text,room,frm)    # send text, highlighting every user in the MyRoom
 connect()                   # connect to the server or raise exceptions
-is_connected()              # return True if connected to the server else False
 disconnected()              # called by Sibyl if the bot disconnects
-process()                   # process any queued messages and do callbacks
-shutdown()                  # called when the bot is exiting
-send(text,to)               # send text to the User "to"
-broadcast(text,room,frm)    # send text, highlighting every user in the room
-join_room(room,nick,pword)  # join the specified room (pword defaults to None)
-part_room(room)             # leave the specified room
-in_room(room)               # return True if we are in the room else False
-get_rooms(in_only)          # return rooms we have joined, depending on in_only
-get_occupants(room)         # get the users in a room as a list of User
-get_nick(room)              # return our nick name in the given room
-get_real(room,nick)         # return the real username for the given nick
-get_username()              # return our fully qualified identifier as a string
-new_user(user,typ)          # return a new MyUser instance
+get_nick(room)              # return our nick name in the given MyRoom
+get_occupants(room)         # get the users in a room as a list of MyUser
+get_real(room,nick)         # return the real MyUser for the given nick
+get_user()                  # return our full userid as a string
+is_connected()              # return True if connected to the server else False
+join_room(room)             # join the specified MyRoom
+new_room(name,nick,pword)   # return a new MyRoom instance
+new_user(user,typ,real)     # return a new MyUser instance
+part_room(room)             # leave the specified MyRoom
+process(wait)               # process any queued messages and do callbacks
+send(text,to)               # send text to a MyUser or MyRoom
+setup()                     # setup the Protocol (bot and log already defined)
+shutdown()                  # called by the bot before exiting
+_get_rooms(flag)            # return list of MyRoom matching the given flag
 
+get_name()                  # return the name of this protocol as a string
+get_rooms(flags)            # return a list of MyRoom matching the flags
+in_room(room)               # return True if we are in the room else False
 opt(opt)                    # return the value of the specified config option
+__eq__(obj)                 # return True if this MyProtocol is equal to obj else False
+__ne__(obj)                 # override the != operator to return the oposite of ==
 ```
 
 ### Exceptions
@@ -247,7 +281,8 @@ opt(opt)                    # return the value of the specified config option
 There are 4 exceptions defined in `lib/protocol.py` that should be raised at
 various points in the `Protocol` sub-class. Your protocol should never raise
 an exception other than the ones below. You must catch any exceptions generated
-by underlying libraries and re-raise them as one of the below.
+by underlying libraries and re-raise them as one of the below. Note also that
+all these exceptions inherit from `ProtocolError` in `lib.protocol`.
 
 ```
 PingTimeout       # a ping attempt failed (likely in process())
@@ -263,9 +298,9 @@ protocols. They are listed below along with the function that should call them.
 For more details see the functions in `lib/protocol.py` and `lib/sibylbot.py`.
 
 ```
-bot._cb_message(mess)                   process()
-bot._cb_join_room_success(room)         join_room()
-bot._cb_join_room_failure(room,error)   join_room()
+bot._cb_message(mess)                   called by   process()
+bot._cb_join_room_success(room)         called by   join_room()
+bot._cb_join_room_failure(room,error)   called by   join_room()
 ```
 
 Since the `bot` instance variable is always defined, you can call these easily
@@ -294,8 +329,8 @@ def conf(bot):
 
 One more quick note, the `general` plugin has the `config` command, which can be
 used in chat to view and edit config options. However, any option whose name
-ends with `'password'` will be redacted. Please use this convention to ensure
-passwords don't end up in chat.
+ends with `'password'` will be redacted. Otherwise, consider changing the value
+to a `Password` object from `lib.password` in a `parse` function.
 
 ### Logging
 
@@ -305,7 +340,7 @@ protocol. Logging a message is as easy as `self.log.debug('text')`. The
 available log levels are (use in place of `debug` in the code snippet):
 
 ```
-debug     debug message to help with troubleshooting
+debug     detailed debug message to help with troubleshooting
 info      similar to debug, but might be interesting in general
 warning   something went wrong, but you can probably ignore it
 error     something went wrong, and it's probably important

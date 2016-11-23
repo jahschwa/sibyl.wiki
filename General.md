@@ -7,7 +7,11 @@ commands to control the bot itself, as well as a few others.
 
 ## Config
 
+* `general.alias_depth` - max stack depth when executing aliases (default `10`)
+* `general.alias_file` - file to store aliases (default `'data/aliases.txt'`)
 * `general.config_rooms` - allow the `config` command in rooms (default `True`)
+* `general.log_lines` - number of lines to report in the `log` command (default `10`)
+* `general.log_time` - if `True`, include timestamps in `log` command reports (default `True`)
 
 Not all devices are CEC capable, although the Raspberry Pi notably is. This
 feature has only been tested on Linux. In order for the TV command to work
@@ -17,10 +21,11 @@ achieved by adding sibyl's user to the `video` group.
 
 ## Commands
 
+* [`alias`](#alias): add aliases for cmds - alias (info|list|add|remove|show) [name] [cmd]
 * [`config`](#config): view and edit config - config (show|set|save|diff|reset) (opt|*) [value]
 * [`die`](#die): kill sibyl
 * [`echo`](#echo): echo some text
-* [`log`](#log): set the log level - log (critical|error|warning|info|debug|clear)
+* [`log`](#log): set the log level - log (info|level|clear|tail|trace)
 * [`network`](#network): reply with some network info
 * [`reboot`](#reboot): restart sibyl
 * ['tv'](#tv): pass command to cec-client - tv (on|standby|as)
@@ -29,8 +34,62 @@ achieved by adding sibyl's user to the `video` group.
 
 ---
 
+### alias
+`sibyl alias (info|list|add|remove|show) [name] [cmd]`
+
+This allows the creation of aliases that can be activated the same way as normal
+chat commands (e.g. `sibyl myalias` or `!myalias`). They can be used to
+execute commonly run commands or series of commands. Aliases cannot be named the
+same as any existing chat commands.
+
+ - `info` - responds with the number of aliases in sibyl
+ - `list` - list the names of all aliases
+ - `add name cmd` - add an alias that responds to `name` and executes `cmd`
+ - `add name cmd1; cmd2; ...` - as above, but multiple commands divided by semi-colons
+ - `remove name` - delete the alias called `name`
+ - `show name` - respond with the command text of the specified alias name
+
+Perhaps you would rather call `sibyl on` instead of `sibyl tv on`:
+
+`sibyl alias add on tv on`
+
+How about we set it as the active source at the same time?
+
+`sibyl alias add on tv on; tv as`
+
+Chat arguments are passed to all commands in the alias:
+
+```
+human: sibyl alias add hi echo "Hello "
+sibyl: Added alias "hi"
+human: sibyl hi Bob
+sibyl: Hello Bob
+```
+
+Aliases can even nest other aliases:
+
+```
+human: sibyl alias add one echo One!
+sibyl: Added alias "one"
+human: sibyl alias add two echo Two!
+sibyl: Added alias "two"
+human: sibyl alias add count one; two
+sibyl: Added alias "count"
+human: sibyl count
+sibyl: One!
+sibyl: Two!
+```
+
+Aliases are stored in the file specified by the `general.alias_file` config opt
+as a tab-delineated text file with one alias per line. Additionally, the
+`general.alias_depth` config opt controls the max number of "nests" (in other
+words, the max size of the stack) allowed in alias execution. This also breaks
+infinite alias loops after a set number of iterations.
+
+---
+
 ### config
-`sibyl (show|set|save|diff|reset) (opt|*) [value]`
+`sibyl config (show|set|save|diff|reset) (opt|*) [value]`
 
 This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
@@ -70,13 +129,21 @@ Sibyl responds with the entered `text`.
 ---
 
 ### log
-`sibyl logging [critical|error|warning|info|debug|clear]`
+`sibyl log (info|level|clear|tail|trace)`
 
 This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
-All options except the last set the logging level (default: `warning`). See
-python's `logging` module for more details. This can be useful for debugging
-without having to restart the bot. The `clear` option clears the log file.
+This allows some basic debugging and log management from chat.
+
+ - `info` - respond with some statistics about the log file
+ - `level` - return the current log level
+ - `level name` - set level to `debug`, `info`, `warning`, `error`, `critical`
+ - `clear` - clear the log file
+ - `tail` - respond with the last lines in the log file
+ - `tail n` - respond with the last `n` lines
+ - `tail regex` - respond with the last lines matching the given regex
+ - `tail n regex` - combine the above two
+ - `trace` - respond with the last traceback in the log (only works for `debug` level)
 
 ---
 

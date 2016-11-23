@@ -5,7 +5,7 @@ watching a TV series or catching up on a podcast. This plug-in requires the
 
 ## Config
 
-* `bookmark.file` - file in which to store bookmarks (default `data/sibyl_bm.txt`)
+* `bookmark.file` - file in which to store bookmarks (default `'data/bookmarks.txt'`)
 * `bookmark.resume_next` - whether to always skip to the next episode when resuming (default `False`)
 
 ## Commands

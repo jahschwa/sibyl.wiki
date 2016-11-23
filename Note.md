@@ -5,7 +5,7 @@ the `xbmc` plug-in.
 
 ## Config
 
-* `note.file` - the file in which to store notes (default `data/sibyl_note.txt`)
+* `note.file` - the file in which to store notes (default `data/notes.txt`)
 
 ## Commands
 

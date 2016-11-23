@@ -11,7 +11,7 @@ command.
 
 ## Config
 
-* `library.lib_file` - file in which to store the library (default `data/sibyl_lib.pickle`)
+* `library.lib_file` - file in which to store the library (default `data/library.pickle`)
 * `library.audio_dirs` - directories to search for audio files (default `[]` i.e. none)
 * `library.video_dirs` - directories to search for video files (default `[]` i.e. none)
 * `library.max_matches` - max number of search results to return (default `10`; `0` is unlimited)

@@ -27,15 +27,25 @@ while reboot:
 These will commonly be used by plug-ins. For signatures see `lib/sibylbot.py`.
 
 ```
-send(text,to)           # send text to the specified User or Room
-get_protocol(obj)       # return the bot's associated Protocol instance
-add_var()               # add an instance variable to the bot instance
-has_plugin(name)        # return True if the given name is loaded else False
-opt(name)               # return the value of the given config option name
-quit(msg)               # cleanly shutdown the bot and log msg
-reboot(msg)             # cleanly reboot the bot and log msg
-run_cmd(name,args,mess) # run the specified command passing args and mess
-run_forever()           # connect and handle messages return reboot=True/False
+add_var(name,val,persist) # add an instance variable to the bot instance
+del_hook(func,dec)        # delete a hook by passing a reference to the function
+get_protocol(obj)         # return the bot's associated Protocol instance
+has_plugin(name)          # return True if the given name is loaded else False
+opt(name)                 # return the value of the given config option name
+quit(msg)                 # cleanly shutdown the bot and log msg
+reboot(msg)               # cleanly reboot the bot and log msg
+run_cmd(name,args,mess)   # run the specified command passing args and mess
+run_forever()             # connect and handle messages return reboot=True/False
+send(text,to)             # send text to the specified User or Room
+```
+
+## Instance Vars
+
+These will also commonly be used by plug-ins.
+
+```
+log                       # logging object similar to python's logging.Logger
+conf                      # Config object (see lib/config.py)
 ```
 
 ## Protocol Callbacks

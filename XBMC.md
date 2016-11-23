@@ -1,13 +1,16 @@
 This plug-in has commands for controlling XBMC/Kodi/OSMC. In order for this to
 work, you must activate XBMC's JSON-RPC interface as described [here][json].
 Some features of this plug-in are not available without the `library` plug-in.
-You must set the `xbmc_ip` config option in order to use this plug-in.
+You must set the `xbmc.ip` config option in order to use this plug-in. Note that
+playlists opened with the `audios` and `videos` commands use a timeout of `60`
+to allow for long playlist loading.
 
 ## Config
 
-- `xbmc_ip` - the IP address and port of XBMC (default: `127.0.0.1:80`)
-- `xbmc_user` - the username to login to XBMC (default: `None`)
-- `xbmc_pass` - the password to login to XBMC (default: `None`)
+- `xbmc.ip` - the IP address and port of XBMC (default: `'127.0.0.1:80'`)
+- `xbmc.user` - the username to login to XBMC (default: `None`)
+- `xbmc.pass` - the password to login to XBMC (default: `None`)
+- `xbmc.timeout` - seconds to wait for XBMC requests (default: `5`)
 
 ## Commands
 

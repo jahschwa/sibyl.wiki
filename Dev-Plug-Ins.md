@@ -4,18 +4,25 @@ helper functions. But sibyl will only load functions decorated via
 `lib.decorators`. All decorators can be imported from `lib/decorators.py`, for
 example `from lib.decorators import botcmd`. The most commonly used decorators
 are `botcmd`, `botinit`, and `botconf`. You should also take a look at the
-[Protocol][proto] page for information on the protocols API.
+following explanations and brief API listings:
+
+ - [SibylBot][bot] for important things like `opt()` and `send()`
+ - [Protocol][proto] for interacting with `Message`, `User`, and `Room` objects
+ - [Decorators][dec] for executing functions in response to specific events
+
+Some people may learn better via tutorial. You can follow the construction of
+the `alarm` command in the [alarm.py tutorial][alarm].
 
 ## Decorators
 
-You can do anything you want inside a plug-in, but Sibyl will only load those
-functions that have a decorator from `lib.decorators`. Function names do not
-have to be unique across plug-ins, except for chat commands using `@botcmd` and
-bot functions using `@botfunc`. Decorated functions are stored in a dictionary,
-except for `@botfunc` functions which are stored as members of the bot itself.
-For detailed explanations of each decorator, go [here][dec].
+You can define anything you want inside a plug-in, but Sibyl will only load
+those functions that have a decorator from `lib.decorators`. Function names do
+not have to be unique across plug-ins, except for chat commands using `@botcmd`
+and bot functions using `@botfunc`. Decorated functions are stored in a
+dictionary, except for `@botfunc` functions which are stored as members of the
+bot itself. For detailed explanations of each decorator, go [here][dec].
 
-## Persistent Variables
+## Variables
 
 Plug-ins are more than welcome to add their own member variables to the bot
 object, but to ensure no conflicts, they must use the `add_var` method. This
@@ -32,7 +39,13 @@ def init(bot):
 
 This variable can then be accessed and modified from anywhere else in the
 plug-in as `bot.foo`. If no default value is specified, the variable will be
-initialised to `None`.
+initialised to `None`. You must only call `add_var` in a `@botinit` hook.
+
+Sibyl also provides a method for persistent storage. All you have to do is pass
+`persist=True` in the `add_var` call. Note that this can be disabled globally
+with the `persistence` config option. Persistent variables are stored to the
+`state_file` on bot shutdown, and loaded on bot startup. Values loaded from
+disk will be available in any context other than `@botinit` hooks.
 
 ## Adding Config Options
 
@@ -45,6 +58,7 @@ dictionaries with the following keys:
  - `req` - if True, this config option must be set by the user or the bot will fail (default: `False`)
  - `parse` - a function to parse the value string to an object (default: `None`)
  - `valid` - a function to validate that the result of `parse` makes sense (default: None)
+ - `post` - a function that performs tasks that depend on other config options
 
 Only the `name` field is required, all other fields are optional. Sibyl
 automatically prepends the name of the plugin file to its config options for
@@ -67,7 +81,10 @@ def age(bot,mess,args):
 One more quick note, the `general` plugin has the `config` command, which can be
 used in chat to view and edit config options. However, any option whose name
 ends with `'password'` will be redacted. Please use this convention to ensure
-passwords don't end up in chat.
+passwords don't end up in chat. For more complex data structures, such as a
+`dict` with password as values, wrap the password strings in
+`lib.password.Password` and use `Password.get()` to retrieve them. Such objects
+stringify as `'REDACTED'` no matter their contents.
 
 ### Parsing
 
@@ -87,7 +104,7 @@ the config option being parsed. The `val` parameter is the value for that
 option, as a string, that was found in the config file. The function must
 return the parsed version of `val` or raise an exception if unable to parse it.
 There are some pre-defined parse functions in `lib.config.Config` that you
-might find useful, namely `parse_bool` and `parse_int`.
+might find useful, namely `parse_bool`, `parse_int`, and `parse_float`.
 
 These can be used easily, and would be specified in the `@botconf` function, for
 example by adding the following to the returned dictionary:
@@ -112,10 +129,44 @@ parameter is the `lib.config.Config` object. The `val` parameter is the value
 for the current config option, already parsed if needed. The function must
 return `True` or `False`. There are some pre-defined valid functions in
 `lib.config.Config` that you might find useful, namely `valid_ip`,
-`valid_rfile`, `valid_wfile`, and `valid_dir`.
+`valid_rfile`, `valid_wfile`, `valid_dir`, and `valid_nump`.
 
 We would specify the above validator function inside the `@botconf` function by
 adding the following to the dictionary: `'valid':valid_age`.
+
+### Post Functions
+
+Sometimes a config option needs additional parsing or validation that depends on
+other config options. In such a case, you can set a `post` function that will
+receive the full config options dictionary. Post hooks from multiple options
+are not guaranteed to run in any particular order. Like a `parse` function, if a
+`post` function raises an exception, the default value for the option will be
+used.
+
+```
+def post_age(conf,opts,opt,val):
+  if opts['chat_ctrl'] and val<18:
+    conf.log('warning','You should be at least 18 to use chat_ctrl')
+```
+
+Config post functions must accept the 4 parameters shown above. The `conf`
+parameter is the `lib.config.Config` object. The `opts` parameter is a `dict`
+containing every config option after parsing and validation. You should only
+read from this dict, not modify it. The `opt` parameter is the name of the
+option currently being evaluated. The `val` parameter is the value for the
+current config option, already parsed and validated. The function must return
+the new value for the config option, even if the value is unchanged.
+
+We would specify the above post function inside the `@botconf` function by
+adding the following to the dictionary: `'post':post_age`.
+
+### Logging
+
+Before raising an exception or returning False, any of the above functions
+should log a message so they user knows why the config value they entered is
+unusable. These messages should generally be level `'warning'`. Logging is
+accomplished using the `Config` object. For an example see above in the
+"Post Functions" section.
 
 ## Running Another Command
 
@@ -178,5 +229,7 @@ if not bot.has_plugin('xbmc'):
 
 Conveniently, you can check using `SibylBot.has_plugin` as shown above.
 
+[bot]: https://github.com/TheSchwa/sibyl/wiki/Dev-SibylBot
 [proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
 [dec]: https://github.com/TheSchwa/sibyl/wiki/Dev-Decorators
+[alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm

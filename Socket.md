@@ -3,8 +3,7 @@ this if sibyl is running as a daemon.
 
 ## Requirements
 
-A command line environment with a working python 2 installation. Simply execute
-`python run.py` and wait for the prompt to appear.
+You just need an open port for the protocol to bind.
 
 ## Config
 
@@ -20,7 +19,8 @@ A command line environment with a working python 2 installation. Simply execute
 ## Notes
 
 This starts a basic, threaded `socket` server inside sibyl. You can then use
-`client.py` to connect to the server and issue commands.
+`client.py` to connect to the server and issue commands. If you want to use
+the GUI, you need `PyQt4` installed (e.g. `pip install PyQt4`).
 
 ## Dev
 
@@ -30,7 +30,7 @@ protocol. The general form of a message is:
     <LENGTH> <TYPE> <TEXT>
 
 Where `LENGTH` is the length of the entire message excluding the `LENGTH` field
-itself as well as the separating space. For exmple:
+itself and the separating space. For exmple:
 
     7 1 hello
 
@@ -55,6 +55,10 @@ Which will then yield any of the following response messages also defined in
 The first two should be obvious, noting that `sibyl_socket` will close the
 connection immediately after a failed authentication. The third indicates that
 `sibyl_socket` does not need a password.
+
+You can then send and receive messages in the format:
+
+    <LENGTH> 1 <TEXT>
 
 ## Credits
 

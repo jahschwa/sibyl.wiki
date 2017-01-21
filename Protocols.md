@@ -6,6 +6,7 @@ described in the pages below.
 
 ## Internet Chat
 
+ - [Email](https://github.com/TheSchwa/sibyl/wiki/Email)
  - [Matrix](https://github.com/TheSchwa/sibyl/wiki/Matrix)
  - [XMPP/Jabber](https://github.com/TheSchwa/sibyl/wiki/XMPP)
  - IRC (planned)

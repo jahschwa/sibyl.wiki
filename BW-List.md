@@ -1,9 +1,9 @@
 ### Intro
 
 It can be very helpful to be able to black- or white-list users and for certain
-commands. Sibyl allows such rules to be created using the `bw_list` param at
-bot instantiation. You should be aware that when using the `rename` config opt,
-you should use the new (renamed) command names when defining `bw_list`.
+commands. Sibyl allows such rules to be created using the `bw_list` config
+opt. You should be aware that when using the `rename` config opt, you should
+use the new (renamed) command names when defining `bw_list`.
 
 **NOTE:** When using XMPP, you should use "real" JIDs for the black/white list.
 For more details see the `Notes` section on the [XMPP Protocol page][xmpp].

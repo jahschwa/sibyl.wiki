@@ -65,9 +65,9 @@ opt4 = %(primes)s, %(evens)s, %(others)s
 
 Sibyl's config framework uses Python's `ConfigParser.SafeConfigParser` to read
 the options and values from the config file as strings. It then runs the config
-option's `parse` and `valid` functions if present to arrive at the final value.
-For more details on adding your own config options read through `Adding Config
-Options` on the [Plug-In Development][dev-plug-conf] page.
+option's `parse`, `valid`, and `post` functions if present to arrive at the final
+value. For more details on adding your own config options read through `Adding
+Config Options` on the [Plug-In Development][dev-plug-conf] page.
 
  [conf]: https://github.com/TheSchwa/sibyl/blob/master/sibyl.conf.default
  [proto]: https://github.com/TheSchwa/sibyl/wiki/Protocols

@@ -1,5 +1,6 @@
 [Home](https://github.com/TheSchwa/sibyl/wiki)<br/>
 [Protocols](https://github.com/TheSchwa/sibyl/wiki/Protocols)<br/>
+--- [Email](https://github.com/TheSchwa/sibyl/wiki/Email)<br/>
 --- [Matrix](https://github.com/TheSchwa/sibyl/wiki/Matrix)<br/>
 --- [XMPP](https://github.com/TheSchwa/sibyl/wiki/XMPP)<br/>
 --- [CLI](https://github.com/TheSchwa/sibyl/wiki/CLI)<br/>

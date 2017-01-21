@@ -53,22 +53,24 @@ and directories:
 - `example/` - various example scripts and configs
 - `init/` - sysv and systemd templates
 - `lib/` - python files that make sibyl work
-  - `lib/config.py` - config file parsing and management
-  - `lib/decorators.py` - decorators for chat commands, config, and hooks
-  - `lib/log.py` - custom logging wrapper to identify plugins
-  - `lib/protocol.py` - base classes for chat protocols
-  - `lib/sibylbot.py` - main script containing the SibylBot class
-  - `lib/util.py` - general functions that don't fit anywhere else
+  - `config.py` - config file parsing and management
+  - `decorators.py` - decorators for chat commands, config, and hooks
+  - `password.py` - class for obfuscating config values
+  - `protocol.py` - base classes for chat protocols
+  - `sibylbot.py` - main script containing the SibylBot class
+  - `thread.py` - thread class used by SibylBot
+  - `util.py` - general functions that don't fit anywhere else
 - `protocols/` - chat protocol plug-ins
 - `tests/` - very basic unit tests (currently un-maintained)
 - `CHANGELOG.md` - project changelog
 - `LICENSE` - copy of the GPLv3
 - `TODO.txt` - TODO tracking for developers
-- `installdeps.sh` - installs dependencies
+- `client.py` - chat client for Sibyl's socket protocol
+- `installdeps.sh` - installs dependencies on some linux distros
 - `run.py` - run the bot e.g. `python run.py`
 - `sibyl.conf` - (not tracked by git) default name for the config file
 - `sibyl.conf.default` - default config file for users to edit
-- `sibyl.sh` - wrapper to fork the process (used in the sysv script)
+- `sibyl.sh` - used by the sysv init script for forking
 
 [hubot]: https://github.com/github/hubot
 [jab]: https://sourceforge.net/projects/pythonjabberbot/

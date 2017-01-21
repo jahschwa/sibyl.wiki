@@ -1,4 +1,4 @@
-By default, sibyl does not join and rooms, and just opens a Command Line
+By default, sibyl does not join any rooms, and just opens a Command Line
 Interface (CLI). To get sibyl to join a chat room, control XBMC, or search your
 media library you'll have to edit its configuration file. You must always set
 the `protocols` option, although some protocols may add additional required

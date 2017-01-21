@@ -147,6 +147,7 @@ used.
 def post_age(conf,opts,opt,val):
   if opts['chat_ctrl'] and val<18:
     conf.log('warning','You should be at least 18 to use chat_ctrl')
+    raise ValueError
 ```
 
 Config post functions must accept the 4 parameters shown above. The `conf`

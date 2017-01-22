@@ -4,9 +4,9 @@ changes to `protocols/sibyl_matrix.py` without warning.
 
 ## Requirements
 
-This protocol requires the `matrix-client` package. You can get it in a few ways.
+This protocol requires the `matrix-client` package. Sibyl depends on a newer version of this library than the version in PyPi, so you'll have to install it from git:
 
- - Via pip - `sudo pip install matrix-client`
+ - Via pip - `sudo pip install -e git+https://github.com/matrix-org/matrix-python-sdk.git#egg=matrix-client`
  - Git repo - [matrix-org/matrix-python-sdk](https://github.com/matrix-org/matrix-python-sdk)
 
 ## Config
@@ -24,7 +24,7 @@ This protocol requires the `matrix-client` package. You can get it in a few ways
 
 ## Clients
 
- - Vector (Web/Android/iOS)
+ - Riot (Web/Android/iOS)
 
 ## Credits
 

@@ -5,9 +5,9 @@ calls will be used and briefly explained.
 ## Goal
 
 We want a chat command that allows users to set an alarm that will trigger the
-bot to send a message at some point in the future. For simplicity, the alarm
-will happen the first instance the current time matches the alarm time. We would
-also like to create a config option to disable alarms in chat rooms.
+bot to send a message at some point in the future. We would also like to create
+a config option to disable alarms in chat rooms so you can only use them in
+private chat.
 
 ## File and Overview
 
@@ -20,14 +20,14 @@ directory will be on your python path, allowing for easy imports.
 As shown below, our command currently has Sibyl reply with `Not implemented!`
 when invoked in chat. For more details on Plug-Ins [click here][plug]. Note
 that `mess` is the `Message` object that triggered the command, and `args`
-contains anything said in the same message after the command itself.
+contains anything said in the same message after the command itself as a list.
 
 ```
-from lib.decorators import botcmd
+from sibyl.lib.decorators import botcmd
 
-@botcmd
-def alarm(self,mess,args):
-  return 'Not implemented!'
+@botcmd                       # this tells sibyl our function is a chat command
+def alarm(bot,mess,args):     # our function receives some info about who called it
+  return 'Not implemented!'   # returned text is sent as a response to the user
 ```
 
 ## User Interface
@@ -60,31 +60,33 @@ the [python docs][time] for more info. We need to convert the user-specified
 time from a string into hour and minute, then use those to create a
 `datetime.datetime` object. This will make later logic much easier.
 
-We get the current time, then modify its hour and minute to the user-specified
-values. However, if it's currently 10:00 and the user asked for an alarm at
-9:00, then our target is actually tomorrow, and we have to add 1 day, which is
-what the `timedelta` is doing.
-
 ```
 import datetime
-from lib.decorators import botcmd
+from sibyl.lib.decorators import botcmd
 
 @botcmd
 def alarm(bot,mess,args):
   """set an alarm to go off later - alarm H:MM"""
 
+  # args will look like ['9:00'] so take the first item in the list and split it
   (hr,mi) = args[0].split(':')
+
+  # get the current date and change its time to match the target time
   now = datetime.datetime.now()
   target = now.replace(hour=int(hr),minute=int(mi),second=0,microsecond=0)
+
+  # if the specified time is actually tomorrow, add 1 day to our target
   if target<now:
     target += datetime.timedelta(1)
 ```
 
 ## Storing Alarms
 
-Now we need a place to store our alarms. The easiest way to do this is to
-define a new instance variable in the `SibylBot` instance which will persist
-even after our `alarm` function ends.
+Currently, when our function exits, we have no way to remember when the alarm
+was. We need a place to store our alarms so we can access them even after this
+function returns. The easiest way to do this is to define a new instance
+variable in the `SibylBot` instance which will persist even after our `alarm`
+function ends.
 
 ### Creating a Variable
 
@@ -92,26 +94,28 @@ In order to play nice between plug-ins, the correct way to create a new
 variable is with `bot.add_var()`. It makes certain that plug-ins don't
 accidentally overwrite each others' variables. In order to use this, we need
 the `@botinit` decorator. We add the variable `alarms` which will be
-initialised to `[]`.
+initialised to `[]` (an empty list).
 
 ```
-from lib.decorators import botinit
+from sibyl.lib.decorators import botinit
 
-@botinit
-def init(bot):
-  bot.add_var('alarms',[])
+@botinit                      # this line tells sibyl to run the function during startup
+def init(bot):                # the only info our function gets is the bot itself
+  bot.add_var('alarms',[])    # we create a variable that we can access as bot.alarms
 ```
 
 ### Storing an Alarm
 
-Now we simply have to add a few lines to the end of our `alarm` function to
-store the new alarm and the message that created it. We simply add the
-`Message` object and the alarm time to the `alarms` list as a tuple. While we're
-at it, let's add some user feedback too.
+We actually need to store two things. Of course we need to store the time the
+alarm should go off, but we also need to store who set the alarm so we know who
+we should send a message to when it does. Now we simply have to add a few lines
+to the end of our `alarm` function to store the new alarm and the message that
+created it. We simply add the `Message` object and the alarm time to the
+`alarms` list as a tuple. While we're at it, let's add some user feedback too.
 
 ```
-  bot.alarms.append((mess,target))
-  return 'Alarm added'
+  bot.alarms.append((mess,target))    # store the alarm and the Message that created it
+  return 'Alarm added'                # respond to the user letting them know success
 ```
 
 ## Triggering an Alarm
@@ -119,31 +123,51 @@ at it, let's add some user feedback too.
 Of course, we need a way to trigger alarms when it's time. Although this isn't
 guaranteed to activate the exact moment the current time equals the target
 time, we can use `@botidle` to get pretty close. Functions using `@botidle` are
-called about once per second.We simply iterate over every stored alarm and
-check if its specified time has passed. If it has, we send a message to the
+called about once per second by default. We simply iterate over every stored
+alarm and check if its time has passed. If it has, we send a message to the
 user who originally set the alarm. If it hasn't, we add it back to `bot.alarms`
 to be checked again in the future.
 
 ```
-from lib.decorators import botidle
+from sibyl.lib.decorators import botidle
 
 @botidle
 def idle(bot):
+
+  # get the current time
   now = datetime.datetime.now()
+
+  # create a new list where we will put alarms that didn't trigger
   not_triggered = []
+
+  # look through all our alarms
   for alarm in bot.alarms:
+
+    # if the alarm time has passed, send the user who sent it a message
     if alarm[1]<=now:
+
+      # get the display name of the user from the stored Message object
       name = alarm[0].get_user().get_name()
+
+      # get the sender from the stored Message object
       frm = alarm[0].get_from()
+
+      # send a message that looks like "Bob: ALARM!"
       bot.send(name+': ALARM!',frm)
+
+    # if the alarm time hasn't passed, keep the alarm stored and waiting
     else:
+
+      # add the alarm to our list of ones to keep
       not_triggered.append(alarm)
+
+  # replace our stored alarms with the updated list
   bot.alarms = not_triggered
 ```
 
 ## Using Config Options
 
-It's pretty easy to add custom config options to Sibyl. It just involveds
+It's pretty easy to add custom config options to Sibyl. It just involves
 another decorated function, but for more info visit [this page][conf]. This is
 a great way to let users customize how commands behave.
 
@@ -151,16 +175,19 @@ a great way to let users customize how commands behave.
 
 Finally we need one more decorator `@botconf` in order to define a custom
 config option. If the user sets `alarm.allow_rooms = False` in the config file,
-then users will only be able to set alarms in private chats. Note that `alarms`
-is added to the beginning of the config option automatically. We also have to
-parse the option from a `str` to a `bool`.
+then users will only be able to set alarms in private chats. Note that even
+though we specify our option's name as only `allow_rooms` sibyl automatically
+adds the file name to the front, so in order to use the option you have to use
+`alarm.allow_rooms`. We also have to parse the option from a `str` to a `bool`.
 
 ```
-from lib.decorators import botconf
+from sibyl.lib.decorators import botconf
 
 @botconf
 def conf(bot):
-  return {'name':'allow_rooms','default':True,'parse':bot.conf.parse_bool}
+  return {'name':    'allow_rooms',         # the name of our option
+          'default': True,                  # its default value
+          'parse':   bot.conf.parse_bool}   # how to interpret it in the config file
 ```
 
 ### Using the Option
@@ -172,13 +199,16 @@ get the value of a config option, simply use `bot.opt(name)`. Note that you must
 specify the full name, including the name of the plugin.
 
 ```
-from lib.protocol import Message
+from sibyl.lib.protocol import Message
 
 @botcmd
 def alarm(bot,mess,args):
   """set an alarm to go off later - alarm H:MM"""
 
+  # check if the Message is from a room but the user has disabled allow_rooms
   if mess.get_type()==Message.GROUP and not bot.opt('alarm.allow_rooms'):
+
+    # let the user know why their alarm wasn't created and exit the command
     return 'Alarms are disabled in chat rooms'
 ```
 
@@ -192,11 +222,14 @@ command are caught by `SibylBot`. However, it's nice to give users feedback, so
 instead let's add a `try`/`except` clause in the `alarm` function.
 
 ```
+  # if anything inside the try block encounters an error, we'll go to the except block
   try:
     (hr,mi) = args[0].split(':')
     now = datetime.datetime.now()
     target = now.replace(hour=int(hr),minute=int(mi),second=0,microsecond=0)
-  except:
+
+  # let the user know why their alarm wasn't created and exit the command
+  except ValueError:
     return 'Time must be in the format H:MM'
 ```
 
@@ -216,8 +249,8 @@ the full script:
 
 ```
 import datetime
-from lib.protocol import Message
-from lib.decorators import botinit,botconf,botcmd,botidle
+from sibyl.lib.protocol import Message
+from sibyl.lib.decorators import botinit,botconf,botcmd,botidle
 
 @botinit
 def init(bot):
@@ -225,7 +258,9 @@ def init(bot):
 
 @botconf
 def conf(bot):
-  return {'name':'allow_rooms','default':True,'parse':bot.conf.parse_bool}
+  return {'name':    'allow_rooms',
+          'default': True,
+          'parse':   bot.conf.parse_bool}
 
 @botcmd
 def alarm(bot,mess,args):
@@ -238,7 +273,7 @@ def alarm(bot,mess,args):
     (hr,mi) = args[0].split(':')
     now = datetime.datetime.now()
     target = now.replace(hour=int(hr),minute=int(mi),second=0,microsecond=0)
-  except:
+  except ValueError:
     return 'Time must be in the format H:MM'
 
   if target<now:

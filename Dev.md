@@ -2,7 +2,7 @@ Sibyl is pretty easy to extend as long as you're already familiar with python.
 If not, try some of these resources:
 
  - [Official python gettings started][psf]
- - [Code academy's python course][code]
+ - [Codecademy's python course][code]
  - [Interactive python tutorial][learn]
 
 There are two big things you may want to code for sibyl, plugins and protocols.
@@ -21,7 +21,7 @@ Writing your own chat commands is pretty simple. To do so you should at least be
 familiar with the following. Much of this is also discussed in [Plug-Ins][plug].
 
  - the `@botcmd`, `@botinit`, and `@botconf` [decorators][dec]
- - returning a string from an `@botcmd` function sends a reply to the user
+ - returning a string from an `@botcmd` function sends it as a reply to the user
  - methods in the [Message class][msg]
  - methods in [SibylBot][bot]
  - how arguments are parsed from chat messages in [commands][cmds]

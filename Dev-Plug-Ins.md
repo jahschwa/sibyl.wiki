@@ -1,10 +1,10 @@
 Sibyl plug-ins are simple python scripts. Their filename must end in `.py` in
 order for Sibyl to load them. Plug-in files can contain anything, such as extra
-helper functions. But sibyl will only load functions decorated via
-`lib.decorators`. All decorators can be imported from `lib/decorators.py`, for
-example `from lib.decorators import botcmd`. The most commonly used decorators
-are `botcmd`, `botinit`, and `botconf`. You should also take a look at the
-following explanations and brief API listings:
+helper functions. If you want Sibyl to use a function for something, it must be
+decorated via `sibyl.lib.decorators`. All decorators can be imported from
+`lib/decorators.py`, for example `from sibyl.lib.decorators import botcmd`. The
+most commonly used decorators are `botcmd`, `botinit`, and `botconf`. You
+should also take a look at the following explanations and brief API listings:
 
  - [SibylBot][bot] for important things like `opt()` and `send()`
  - [Protocol][proto] for interacting with `Message`, `User`, and `Room` objects
@@ -16,18 +16,18 @@ the `alarm` command in the [alarm.py tutorial][alarm].
 ## Decorators
 
 You can define anything you want inside a plug-in, but Sibyl will only load
-those functions that have a decorator from `lib.decorators`. Function names do
-not have to be unique across plug-ins, except for chat commands using `@botcmd`
-and bot functions using `@botfunc`. Decorated functions are stored in a
-dictionary, except for `@botfunc` functions which are stored as members of the
-bot itself. For detailed explanations of each decorator, go [here][dec].
+those functions that have a decorator from `sibyl.lib.decorators`. Function
+names do not have to be unique across plug-ins, except for chat commands using
+`@botcmd` and bot functions using `@botfunc`. Decorated functions are stored in
+a dictionary, except for `@botfunc` functions which are stored as members of
+the bot itself. For detailed explanations of each decorator, go [here][dec].
 
 ## Variables
 
 Plug-ins are more than welcome to add their own member variables to the bot
 object, but to ensure no conflicts, they must use the `add_var` method. This
 will log helpful messages and prevent the bot from starting if needed. For
-example, to add the member variable `foo` with default `bar`:
+example, to add the member variable `foo` with default value `'bar'`:
 
 ```
 from lib.decorators import botinit
@@ -45,7 +45,11 @@ Sibyl also provides a method for persistent storage. All you have to do is pass
 `persist=True` in the `add_var` call. Note that this can be disabled globally
 with the `persistence` config option. Persistent variables are stored to the
 `state_file` on bot shutdown, and loaded on bot startup. Values loaded from
-disk will be available in any context other than `@botinit` hooks.
+disk are available immediately after the `add_var()` call.
+
+**IMPORTANT:** Disabling a plugin will also delete its persistent variables.
+
+**IMPORTANT:** Persistent storage may not work correctly with `Message`, `User`, and `Room` objects
 
 ## Adding Config Options
 
@@ -57,8 +61,8 @@ dictionaries with the following keys:
  - `default` - the default value of the option (default: `None`)
  - `req` - if True, this config option must be set by the user or the bot will fail (default: `False`)
  - `parse` - a function to parse the value string to an object (default: `None`)
- - `valid` - a function to validate that the result of `parse` makes sense (default: None)
- - `post` - a function that performs tasks that depend on other config options
+ - `valid` - a function to validate that the result of `parse` makes sense (default: `None`)
+ - `post` - a function that performs tasks that depend on other config options (default: `None`)
 
 Only the `name` field is required, all other fields are optional. Sibyl
 automatically prepends the name of the plugin file to its config options for
@@ -67,7 +71,7 @@ and modified using `bot.opt('plugin.my_age')`. Let's say the example below is in
 the file `age.py`.
 
 ```
-from lib.decorators import botconf
+from sibyl.lib.decorators import botconf
 
 @botconf
 def conf(bot):
@@ -82,8 +86,8 @@ One more quick note, the `general` plugin has the `config` command, which can be
 used in chat to view and edit config options. However, any option whose name
 ends with `'password'` will be redacted. Please use this convention to ensure
 passwords don't end up in chat. For more complex data structures, such as a
-`dict` with password as values, wrap the password strings in
-`lib.password.Password` and use `Password.get()` to retrieve them. Such objects
+`dict` with passwords as values, wrap the password strings in
+`sibyl.lib.password.Password` and use `Password.get()` to retrieve them. Such objects
 stringify as `'REDACTED'` no matter their contents.
 
 ### Parsing
@@ -99,12 +103,13 @@ def parse_age(conf,opt,val):
 ```
 
 Config parse functions must accept the 3 parameters shown above. The `conf`
-parameter is the `lib.config.Config` object. The `opt` parameter is the name of
-the config option being parsed. The `val` parameter is the value for that
-option, as a string, that was found in the config file. The function must
+parameter is the `sibyl.lib.config.Config` object. The `opt` parameter is the
+name of the config option being parsed. The `val` parameter is the value for
+that option, as a string, that was found in the config file. The function must
 return the parsed version of `val` or raise an exception if unable to parse it.
 There are some pre-defined parse functions in `lib.config.Config` that you
-might find useful, namely `parse_bool`, `parse_int`, and `parse_float`.
+might find useful, namely `parse_bool`, `parse_int`, `parse_float`, and
+`parse_pass`.
 
 These can be used easily, and would be specified in the `@botconf` function, for
 example by adding the following to the returned dictionary:
@@ -125,10 +130,10 @@ def valid_age(conf,val):
 ```
 
 Config valid functions must accept the 2 parameters shown above. The `conf`
-parameter is the `lib.config.Config` object. The `val` parameter is the value
-for the current config option, already parsed if needed. The function must
-return `True` or `False`. There are some pre-defined valid functions in
-`lib.config.Config` that you might find useful, namely `valid_ip`,
+parameter is the `sibyl.lib.config.Config` object. The `val` parameter is the
+value for the current config option, already parsed if needed. The function
+must return `True` or `False`. There are some pre-defined valid functions in
+`sibyl.lib.config.Config` that you might find useful, namely `valid_ip`,
 `valid_rfile`, `valid_wfile`, `valid_dir`, and `valid_nump`.
 
 We would specify the above validator function inside the `@botconf` function by
@@ -151,9 +156,9 @@ def post_age(conf,opts,opt,val):
 ```
 
 Config post functions must accept the 4 parameters shown above. The `conf`
-parameter is the `lib.config.Config` object. The `opts` parameter is a `dict`
-containing every config option after parsing and validation. You should only
-read from this dict, not modify it. The `opt` parameter is the name of the
+parameter is the `sibyl.lib.config.Config` object. The `opts` parameter is a
+`dict` containing every config option after parsing and validation. You should
+only read from this dict, not modify it. The `opt` parameter is the name of the
 option currently being evaluated. The `val` parameter is the value for the
 current config option, already parsed and validated. The function must return
 the new value for the config option, even if the value is unchanged.
@@ -163,8 +168,8 @@ adding the following to the dictionary: `'post':post_age`.
 
 ### Logging
 
-Before raising an exception or returning False, any of the above functions
-should log a message so they user knows why the config value they entered is
+Before raising an exception or returning `False`, any of the above functions
+should log a message so the user knows why the config value they entered is
 unusable. These messages should generally be level `'warning'`. Logging is
 accomplished using the `Config` object. For an example see above in the
 "Post Functions" section.
@@ -195,10 +200,12 @@ def tellall(bot,mess,args):
       bot.run_cmd('tell',[args],mess)
 ```
 
-The `run_cmd` function has 1 required argument and 2 optional kwargs. The first
+The `run_cmd` function has 1 required argument and 3 optional kwargs. The first
 argument is the name of the chat command to run. The `args` option allows you to
 send a list of args to the command (default `[]`). The `mess` option allows you
-to pass a `Message` object to the command (default `None`).
+to pass a `Message` object to the command (default `None`). The `check_bw`
+option allows you to control if black/white listing should be applied to your
+invocation of `run_cmd` (note: only works if `mess` is also supplied).
 
 Note that many `@botcmd` functions return a string that would normally be sent
 to the user. If you want this to happen while using `run_cmd`, you must catch
@@ -206,9 +213,10 @@ its return value and either return it in your command or send it yourself.
 
 ## Dependencies
 
-Many plug-ins may require others to work. For example, the bookmark plugin
-couldn't do much without library or xbmc. There are two ways to specify this,
-both simply special global variables commonly located near the top of a file.
+Many plug-ins may require others to work. For example, the `bookmark` plugin
+couldn't do much without `library` or `xbmc`. There are two ways to specify
+this, both of which are special global variables commonly located near the top
+of a file.
 
 ```
 __depends__ = ['library','bookmark']
@@ -228,9 +236,9 @@ if not bot.has_plugin('xbmc'):
   return 'This feature not available because the "xbmc" plugin is missing.'
 ```
 
-Conveniently, you can check using `SibylBot.has_plugin` as shown above.
+Conveniently, you can check using `SibylBot.has_plugin()` as shown above.
 
-[bot]: https://github.com/TheSchwa/sibyl/wiki/Dev-SibylBot
-[proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
-[dec]: https://github.com/TheSchwa/sibyl/wiki/Dev-Decorators
-[alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm
+ [bot]: https://github.com/TheSchwa/sibyl/wiki/Dev-SibylBot
+ [proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
+ [dec]: https://github.com/TheSchwa/sibyl/wiki/Dev-Decorators
+ [alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm

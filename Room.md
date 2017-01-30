@@ -8,9 +8,12 @@ enabled).
 
 ## Config
 
+- `room.bridges` - ehco messages between bridged rooms (default: `[]`)
+- `room.bridge_broadcast` - bridge broadcast messages such as the `all` cmd (default: `True`)
 - `room.cross_proto` - allow managing other protocols from any protocol (default: `True`)
 - `room.link_echo` - respond to links with the title of the webpage (default: `False`)
 - `room.trigger_file` - file to store triggers (default: `'data/triggers.txt'`)
+- `room.unicode_users` - when bridging, if `False` strip non-ASCII from usernames (default: `True`)
 
 ## Commands
 
@@ -74,7 +77,7 @@ Rejoins the MUC specified in the `run_forever` command.
 ---
 
 ### say
-`sibyl room text`
+`sibyl say room text`
 
 This command only works in rooms.
 
@@ -83,7 +86,7 @@ Have sibyl say `text` in the specified room.
 ---
 
 ### tell
-`sibyl nick text`
+`sibyl tell nick text`
 
 This command only works in rooms.
 

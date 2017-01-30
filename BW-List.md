@@ -1,9 +1,9 @@
 ### Intro
 
-It can be very helpful to be able to black- or white-list users and for certain
-commands. Sibyl allows such rules to be created using the `bw_list` config
-opt. You should be aware that when using the `rename` config opt, you should
-use the new (renamed) command names when defining `bw_list`.
+It can be very helpful to black- or white-list users and commands. Sibyl allows
+such rules to be created using the `bw_list` config opt. You should be aware
+that when using the `rename` config opt, you should use the new (renamed)
+command names when defining `bw_list`.
 
 **NOTE:** When using XMPP, you should use "real" JIDs for the black/white list.
 For more details see the `Notes` section on the [XMPP Protocol page][xmpp].
@@ -12,11 +12,13 @@ For more details see the `Notes` section on the [XMPP Protocol page][xmpp].
 
 The `bw_list` option is a list of rules separated by semi-colons. Each rule
 must contain 3 values separated by spaces. The first value is either `b` or `w`
-to signify either blacklisting or whitelisting. The second value, the "from"
-field, can be a user, room, protocol, or `*`. Note that in general you should
-not include resources for users. Multiple "from" entries can be specified in a
-single rule by separating them with commas. The formats for "from" entries,
-along with examples, are shown below:
+to signify either blacklisting or whitelisting.
+
+The second value, the "from" field, can be a user, room, protocol, or `*`
+(meaning all). Note that in general you should not include resources for users.
+Multiple "from" entries can be specified in a single rule by separating them
+with commas. The formats for "from" entries, along with examples, are shown
+below:
 
 ```
 user      u:username        u:foo@bar.com
@@ -24,9 +26,10 @@ room      r:protocol:room   r:xmpp:foo@conference.bar.com
 protocol  p:protocol        p:xmpp
 ```
 
-The third value, the `id` field, can be the name of a Sibyl command, plugin, or
-`*`. Multiple "id" entries can be specified by separating them with commas. The
-formats for "id" entries, along with examples, are shown below:
+The third value, the "id" field, can be the name of a Sibyl command, plugin, or
+`*` (meaning all). Multiple "id" entries can be specified by separating them
+with commas. The formats for "id" entries, along with examples, are shown
+below:
 
 ```
 command   cmdname   reboot
@@ -40,13 +43,18 @@ For example, the following is a valid rule:
 
 When Sibyl tries to execute a command, it searches through the `bw_list` until
 it reaches the last applicable rule (i.e. later rules override/supercede
-earlier rules). The `bw_list` always begins with the rule `w * *` which allows
-any user to execute any command. For example, the below rules would allow
-`u:alice` and `u:bob` to execute any command, only allow `u:carol` to execute
-`play` and `pause`, and not allow `u:dave` to execute anything. In a real
-example, `u:alice` would be replaced with a full username such as
-`u:alice@server.com`. For the sake of this explanation, we will only be using
-users in the "from" fields and commands in the "id" fields.
+earlier rules). A rule matches if the user invoking the command matches an
+entry in the "from" field and the command matches an entry in the "id" field.
+
+Sibyl always inserts the rule `w * *` at the beginning of the `bw_list`, which
+allows any user to execute any command. You can change the default to
+forbidding every user from executing any command by putting `b * *` as the
+first rule in your config. For example, the below rules would allow `alice` and
+`bob` to execute any command, only allow `carol` to execute `play` and `pause`,
+and not allow `dave` to execute anything. In a real example, `u:alice` would be
+replaced with a full username such as `u:alice@server.com`. For the sake of
+this explanation, we will only be using users in the "from" fields and commands
+in the "id" fields.
 
 ```
 bw_list = b * *;

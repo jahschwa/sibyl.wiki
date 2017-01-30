@@ -22,7 +22,7 @@ achieved by adding sibyl's user to the `video` group.
 ## Commands
 
 * [`alias`](#alias): add aliases for cmds - alias (info|list|add|remove|show) [name] [cmd]
-* [`config`](#config): view and edit config - config (show|set|save|diff|reset) (opt|*) [value]
+* [`config`](#cmd-config): view and edit config - config (show|set|save|diff|reset) (opt|*) [value]
 * [`die`](#die): kill sibyl
 * [`echo`](#echo): echo some text
 * [`log`](#log): set the log level - log (info|level|clear|tail|trace)
@@ -84,18 +84,23 @@ Aliases are stored in the file specified by the `general.alias_file` config opt
 as a tab-delineated text file with one alias per line. Additionally, the
 `general.alias_depth` config opt controls the max number of "nests" (in other
 words, the max size of the stack) allowed in alias execution. This also breaks
-infinite alias loops after a set number of iterations.
+infinite alias loops after a set number of iterations. Finally, note that
+aliases respect the black/white list, so in the example above, let's say the
+user is black-listed from executing `echo`. Then when they tried to do `sibyl
+count` they would get `You are not allowed to run "echo"`.
 
 ---
 
+<a name="cmd-config"></a>
 ### config
-`sibyl config (show|set|save|diff|reset) (opt|*) [value]`
+`sibyl config (show|set|save|diff|reset|reload) (opt|*) [value]`
 
 This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
 Manages config options. This is a powerful command, and should almost always be
-blacklisted for everyone else. Note that `username` and `password` cannot be
-modified with this command.
+blacklisted for everyone else. Note that some config options may not be modified
+via chat (`protocols`, `disable`, `enable`, `rename`, `cmd_dir`, `rooms`). You
+also can't access or modify any options that ends with `password`.
 
  - `show *` - returns a list of all config options (`password` is redacted)
  - `show opt` - returns the value of the specified `opt`
@@ -106,6 +111,7 @@ modified with this command.
  - `diff opt` - displays the current and previous value of `opt`
  - `reset *` - resets all options that were changed via `set`
  - `reset opt` - resets the specified option to before it was changed via `set`
+ - `reload opt` - reload the specified option from the config file (i.e. file was edited outside of sibyl)
 
 Please note that `diff` and `reset` do not work on options changed with `save`.
 
@@ -129,7 +135,7 @@ Sibyl responds with the entered `text`.
 ---
 
 ### log
-`sibyl log (info|level|clear|tail|trace)`
+`sibyl log (info|level|clear|tail|trace) [n] [regex]`
 
 This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
 
@@ -139,7 +145,7 @@ This allows some basic debugging and log management from chat.
  - `level` - return the current log level
  - `level name` - set level to `debug`, `info`, `warning`, `error`, `critical`
  - `clear` - clear the log file
- - `tail` - respond with the last lines in the log file
+ - `tail` - respond with the last `general.log_lines` lines in the log file
  - `tail n` - respond with the last `n` lines
  - `tail regex` - respond with the last lines matching the given regex
  - `tail n regex` - combine the above two
@@ -169,15 +175,17 @@ Reboot the bot from within python. Depends on logic in `run.py` to work.
 ---
 
 ### tv
-`sibyl tv (on|standby|as)`
+`sibyl tv (pow|on|standby|as)`
 
 Can be used to control a connected HDMI television (does not work with all TVs).
 You can turn it on or off with `on` and `standby`. You can also switch the TV
-input to the HDMI connected to sibyl with `as`.
+input to the HDMI connected to sibyl with `as`. The `pow` command returns
+whether the TV is currently on or off.
 
 Please see the Dependencies section at the top of the page for additional info.
-
----
+Also note that you can get a list of commands by entering `echo help |
+cec-client` on the command line of the HDMI connected device. You can use any of
+the listed commands.
 
 ### ups
 `sibyl ups tracking#`

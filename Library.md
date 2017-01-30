@@ -11,28 +11,10 @@ command.
 
 ## Config
 
-* `library.lib_file` - file in which to store the library (default `data/library.pickle`)
+* `library.file` - file in which to store the library (default `data/library.pickle`)
 * `library.audio_dirs` - directories to search for audio files (default `[]` i.e. none)
 * `library.video_dirs` - directories to search for video files (default `[]` i.e. none)
 * `library.max_matches` - max number of search results to return (default `10`; `0` is unlimited)
-
-## Commands
-
-* [`library`](#library): control media library - library (info|load|rebuild|save)
-
----
-
-### library
-`sibyl library [info|load|rebuild|save]`
-
-Sibyl maintains a list of files and folders to speed up searching referred to
-as its "library". You can use this function to interact with it. The library is
-saved using python's `pickle` module.
-
- - `info` - Respond with the last time the library was updated
- - `load` - Reload the library from the pickle file (default: `sibyl.pickle`)
- - `rebuild` - Traverse all search directories, build the library, then save it
- - `save` - Save the library to a pickle file (default: `sibyl.pickle`)
 
 ## Specifying Library Search Paths
 
@@ -55,6 +37,12 @@ It shouldn't be a big deal if there are audio files in the folders in
 between types exists due to both the way XBMC interacts with file types (it has
 different players and playlists) and for commands that want to distinguish
 between the two.
+
+If you have network shares/mounts that aren't available during Sibyl's startup,
+they will be ignored during config parsing. If you fix them while Sibyl is
+running, you can reload `library.video_dirs` and `library.audio_dirs` with
+`sibyl library reload`. If there are new directories, you'll still have to do
+`sibyl library rebuild` to index them.
 
 ## Unicode Considerations
 
@@ -95,6 +83,34 @@ with open('sibyl_lib.pickle','r') as f:
 lib.keys()
 lib['lib_last_rebuilt']
 ```
+
+## Commands
+
+* [`library`](#library): control media library - library (info|load|rebuild|save)
+* [`search`](#search): search all paths for matches - search [include -exclude]
+
+---
+
+### library
+`sibyl library (info|load|rebuild|save|reload)`
+
+Sibyl maintains a list of files and folders to speed up searching referred to
+as its "library". You can use this function to interact with it. The library is
+saved using python's `pickle` module.
+
+ - `info` - Respond with the last time the library was updated
+ - `load` - Load the library from the pickle file (default: `sibyl.pickle`)
+ - `rebuild` - Traverse all search directories, build the library, then save it
+ - `save` - Save the library to a pickle file (default: `sibyl.pickle`)
+ - `reload` - Reload the `library.video_dirs` and `library.audio_dirs` config options
+
+---
+
+### search
+`sibyl search search1 [search2 search3 ...]`
+
+Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
+files and folders. This command does not interact with XBMC.
 
  [samba]: https://bitbucket.org/nosklo/pysmbclient/src/057512c24175?at=default
  [locale]: https://wiki.archlinux.org/index.php/locale

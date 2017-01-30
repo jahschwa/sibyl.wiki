@@ -4,7 +4,7 @@ can't actually use this "protocol" if running sibyl as a daemon.
 ## Requirements
 
 A command line environment with a working python 2 installation. Simply execute
-`python run.py` and wait for the prompt to appear.
+`python run.py` to start sibyl and then wait for the prompt to appear.
 
 ## Config
 

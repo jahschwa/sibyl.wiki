@@ -26,3 +26,7 @@ a text file specified by `note.file`. This command has the following options:
  - `playing` - adds a note containing the currently playing file info from xbmc
  - `playing body` - adds a note with file info added after `body`
  - `remove num` - removes the note with index `num`
+
+## Advanced Info
+
+Notes are stored one per line in the text file specified by `note.file`.

@@ -8,7 +8,8 @@ Psycho-Pass. Please use the links to the right to browse the wiki!
 
 For detailed setup instructions, see the `Setup` section of the [README][read].
 Currently Sibyl has been tested on Ubuntu, Raspbmc, OSMC, and Windows 7. To run
-as a daemon, you can use the example `init` or `systemd` files. To run the
+as a daemon, you can use the example `init` or `systemd` files. There is
+currently no official way to run Sibyl as a service on Windows. To run the
 script in a terminal, all you have to do is `python run.py`, optionally
 specifying a config file with `python run.py -c sibyl.conf`.
 
@@ -39,13 +40,14 @@ done using this project's issue tracker. Otherwise try the following:
 - IRC - `#sibyl` at `irc.freenode.net`
 - XMPP - `sibyl@conference.jahschwa.com`
 - email - `haas.josh.a@gmail.com`
+- Matrix - `#sibyl:terracrypt.net`
 
 ### Developers
 
-Sibyl is written in Python, specifically Python 2. See [Protocols][proto] and
-[Plug-Ins][plug] for more information on extending Sibyl. To contribute please
-fork and create a pull request. What follows is a brief outline of the files
-and directories:
+Sibyl is written in Python, specifically Python 2. See the [Development][dev]
+page for more information on extending Sibyl. To contribute please fork and
+create a pull request. What follows is a brief outline of the files and
+directories:
 
 - `cmds/` - contains Python scripts with chat commands
   - `cmds/custom/` - (not tracked by git) contains user-defined chat commands
@@ -75,6 +77,5 @@ and directories:
 [hubot]: https://github.com/github/hubot
 [jab]: https://sourceforge.net/projects/pythonjabberbot/
 [read]: https://github.com/TheSchwa/sibyl/blob/master/README.md
-[proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
-[plug]: https://github.com/TheSchwa/sibyl/wiki/Dev-Plug-Ins
+[dev]: https://github.com/TheSchwa/sibyl/wiki/Dev
 [bw]: https://github.com/TheSchwa/sibyl/wiki/BW-List

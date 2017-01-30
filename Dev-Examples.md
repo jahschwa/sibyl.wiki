@@ -3,9 +3,9 @@ tutorials along with helpful links to other wiki pages. This is not the place to
 be if you are a regular user looking for installation or configuration help.
 
  - [Writing a Plug-In (alarm.py)][alarm]
- - COMING SOON [Implementing Threading (thead.py)][thread]
- - COMING SOON [Writing a Protocol (sibyl_cli.py)][cli]
+ - [Implementing Threading (thead.py)][thread]
+ - [Writing a Protocol (sibyl_mail.py)][email]
 
  [alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm
- [cli]: https://github.com/TheSchwa/sibyl/wiki/Dev-cli
+ [email]: https://github.com/TheSchwa/sibyl/wiki/Dev-email
  [thread]: https://github.com/TheSchwa/sibyl/wiki/Dev-thread

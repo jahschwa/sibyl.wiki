@@ -1,13 +1,56 @@
-The main purpose of sibyl is to do cool and useful things in a chat room.
-Basic help is avaiable with `sibyl help`. Optional arguments are listed inside
-`[]`. When an argument must be selected from a set number of choices, they are
-listed as `(one|two|three...)`. Note that prefacing commands with the bot's
-nick name (default `sibyl`) or the command prefix (default none) is only
-necessary in a room. Normally spaces are used to separate arguments to a
-command, but sibyl does support quote blocking. The commands explained on this
-page are built-in to sibyl, not in a plug-in, and so are always available.
-Some commands are restricted by the `chat_ctrl` config option and can only be
-used if you set it to `True` (default `False`).
+The main purpose of sibyl is to do cool and useful things in a chat room. Basic
+help is avaiable with `sibyl help`.
+
+## Running Commands
+
+In order to run a command, you have to send sibyl a message starting with a
+valid command name. If you are in a private chat, you can simply do
+`help`. However, if you are in a chat room, you need to start the command
+with sibyl's nick name in that chat room. For example `sibyl help`. If you set
+`cmd_prefix = !` in the config file, you can do `!help` in a chat room.
+
+When you run a command, you can put additional text after the command name.
+This additional text will be passed to the command, and will be called
+parameters or arguments. For example, to get help for the `errors` command, we
+would call `sibyl help errors`. The `help` command then receives `errors` as an
+argument, and will only display information about the `errors` command.
+
+Sibyl uses spaces as the argument separator, so some commands accept multiple
+arguments, e.g. `sibyl bookmark set nightvale`. Here, the first parameter is
+`set` and the second parameter is `nightvale`. Because of this, if you ever
+need to pass an argument that has spaces in it, for example a file name, you
+can surround it with double quotes. For example, `sibyl audio "A Song.mp3"`. If
+you just do `sibyl audio A Song.mp3` it won't work right, because instead of
+seeing the entire file name as a single argument, sibyl will see `A` as the
+first parameter and `Song.mp3` as the second parameter.
+
+Finally, you can redo your last command. You can do so by calling the `redo`
+command. If you have `cmd_prefix` set, you can also redo your last command by
+sending it twice, e.g. `!!` is the same as `sibyl redo`.
+
+## Controlling Access
+
+Commands can be restricted in two ways. First, certain commands are dangerous if
+misused, and so can only be used if `chat_ctrl = True` is set in your config.
+Second, you can get fine-grained control of running commands using sibyl's
+[Black/White list][bw-list]. Attempting to run a command that is restricted by
+`chat_ctrl` or `bw_list` will result in an error response.
+
+## Getting Help
+
+You can use the `help` command to get a list of all chat commands and brief
+descriptions, or you can use `help [name]` to get help for a specific command.
+Entries in the help text are formatted so that:
+
+
+with the bot's nick name (default `sibyl`) or the command prefix (default none)
+is only necessary in a room. Normally spaces are used to separate arguments to
+a command, but sibyl does support quote blocking. So, for example, if you need
+to pass a file name with spaces you can do it with `sibyl video "File
+Name.mkv"`. The commands explained on this page are built-in to sibyl, not in a
+plug-in, and so are always available. Some commands are restricted by the
+`chat_ctrl` config option and can only be used if you set it to `True` (default
+`False`).
 
 ## Plug-Ins
 
@@ -48,27 +91,37 @@ equivalent to above:
 enable = general,note,room
 ```
 
-You really shouldn't use both options at the same time, but if you do they will
-both take effect, meaning a plug-in will only be loaded if it is in `enable` and
-not in `disable`.
+If you use both `disable` and `enable` at the same time, they will both take
+effect, meaning a plug-in will only be loaded if it is in `enable` and not in
+`disable`.
 
 
 ## Commands
 
-* `about`: list version and loaded plugins
-* `git`: return a link to the github page
-* `hello`: reply if someone says hello
-* `help`: respond with help info - help [command]
-* `redo`: execute the last command again
-* `last`: respond with the text of the last command that was executed
-* `errors`: list errors encountered on bot startup
+* [`about`](#about): list version and loaded plugins
+* [`errors`](#errors): list errors encountered on bot startup
+* [`git`](#git): return a link to the github page
+* [`hello`](#hello): reply if someone says hello
+* [`help`](#help): respond with help info - help [command]
+* [`last`](#last): respond with the text of the last command that was executed
+* [`redo`](#redo): execute the last command again
+* [`stats`](#stats): respond with some usage statistics
+* [`uptime`](#stats): respond with how long the bot has been alive
 
 ---
 
 ### about
 `sibyl about`
 
-Respond with version and plug-in info.
+Respond with version and loaded plug-in info.
+
+---
+
+### errors
+`sibyl errors`
+
+List any errors encountered during bot startup. This will mostly include
+non-fatal config file errors.
 
 ---
 
@@ -90,7 +143,19 @@ Simple test to make sure the bot is working. Sibyl responds with `Hello World!`.
 `sibyl help [command]`
 
 If no arguments are passed, print short help text for every command. Otherwise
-print the help text only for `command`.
+print the help text only for `command`. Formatting notes:
+
+ - Optional arguments are listed inside `[]`
+ - If there are a set number of choices, they appear as `(one|two|three...)`
+ - When looking at an individual command, the plugin providing it appears in front as `[plugin]`
+ - To show plugin names when listing all commands set `help_plugin = True` in your config
+
+---
+
+### last
+`sibyl last`
+
+Respond with the last command the user executed.
 
 ---
 
@@ -103,15 +168,27 @@ is tracked separately.
 
 ---
 
-### last
-`sibyl last`
+### stats
+`sibyl stats`
 
-Respond with the last command the user executed.
+Responds with some usage statistics; explanations for each follow.
+
+ - `Born` - when the bot last started or rebooted
+ - `Cmds-Run` - number of commands successfully run
+ - `Cmds-Forbid` - number of times a user tried to run a command forbidden by `bw_list`
+ - `Cmds-Error` - number of times a command that raised an exception and failed
+ - `Disconnects` - number of times a protocol has disconnected
 
 ---
 
-### errors
-`sibyl errors`
+### uptime
+`sibyl uptime`
 
-List any errors encountered during bot startup. This will mostly include
-non-fatal config file errors.
+Responds with the amount of time the bot has been running (since last start or
+reboot). Format is:
+
+```
+Up for [days] days and [hours]:[minutes]:[seconds]
+```
+
+[bw-list]: https://github.com/TheSchwa/sibyl/wiki/BW-List

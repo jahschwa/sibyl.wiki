@@ -43,6 +43,7 @@ done using this project's issue tracker. Otherwise try the following:
 - IRC - `#sibyl` at `irc.freenode.net`
 - XMPP - `sibyl@conference.jahschwa.com`
 - email - `haas.josh.a@gmail.com`
+- Matrix - `#sibyl:terracrypt.net`
 
  [issue]: https://github.com/TheSchwa/sibyl/issues/new
  [dev]: https://github.com/TheSchwa/sibyl/wiki/Dev

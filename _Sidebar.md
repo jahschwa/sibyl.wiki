@@ -19,6 +19,7 @@
 --- [Decorators](https://github.com/TheSchwa/sibyl/wiki/Dev-Decorators)<br/>
 --- [Protocols](https://github.com/TheSchwa/sibyl/wiki/Dev-Protocol)<br/>
 --- [SibylBot](https://github.com/TheSchwa/sibyl/wiki/Dev-SibylBot)<br/>
+--- [Config](https://github.com/TheSchwa/sibyl/wiki/Dev-Config)<br/>
 --- [Unit Tests](https://github.com/TheSchwa/sibyl/wiki/Dev-Tests)<br/>
 --- [Examples](https://github.com/TheSchwa/sibyl/wiki/Dev-Examples)<br/>
 [Troubleshooting](https://github.com/TheSchwa/sibyl/wiki/Troubleshooting)<br/>

@@ -30,7 +30,7 @@ will be ignored by Sibyl. Comments can also be made at the end of a line using
 opt1 = val1 ; this text will be ignored
 opt2 = v
        a
-# this will be ignored, and won't interrupt parsing "l" and "2" as part of "opt2"
+# this line will be ignored
        l
        2
 ```
@@ -43,11 +43,12 @@ warning to let you know (handy if you misspell something).
 n3h9f8scj3 = whatidonteven
 ```
 
-Finally, you can define your own variables for use in the config file. Just make
-sure not to use the name of an actual config option. These variables can be
-referenced using `%(NAME)s` to make things more readable or prevent having to
-type something over and over again. As a simple example, the values for `opt1`
-and `opt2` will be the same, while `opt3` and `opt4` will be the same.
+Finally, you can define your own variables for use in the config file. Just
+make sure not to use the name of an actual config option. These variables can
+be referenced using `%(NAME)s` to make things more readable or prevent having
+to type something over and over again. As a simple example, the values for
+`opt1` and `opt2` will be the same. The values for `opt3` and `opt4` will also
+be the same.
 
 ```
 primes = 3, 5, 7, 11, 13

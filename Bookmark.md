@@ -1,12 +1,12 @@
 Sibyl can remember your position in playlists created via the `audios` or
 `videos` commands from the `xbmc.py` plug-in. This is incredibly useful when
-watching a TV series or catching up on a podcast. This plug-in requires the
-`xbmc` and `library` plug-ins.
+watching a TV series or a podcast. This plug-in requires the `xbmc` and
+`library` plug-ins.
 
 ## Config
 
 * `bookmark.file` - file in which to store bookmarks (default `'data/bookmarks.txt'`)
-* `bookmark.resume_next` - whether to always skip to the next episode when resuming (default `False`)
+* `bookmark.resume_next` - always skip to the next episode when resuming (default `False`)
 
 ## Commands
 
@@ -16,11 +16,11 @@ watching a TV series or catching up on a podcast. This plug-in requires the
 ---
 
 ### bookmark
-`sibyl bookmark [show|set|remove] [name]`
+`sibyl bookmark [show|set|remove|update] [name]`
 
 This command interfaces with the bookmark store. The `set` option only works if
-there is an active `audios` or `videos` playlist. It has three different
-options:
+there is an active `audios` or `videos` playlist. The `update` command only
+works if you're watching something via the `resume` command.
 
  - `show` - responds with a list of all saved bookmarks
  - `show name` - returns all bookmarks that contain `name`
@@ -28,6 +28,7 @@ options:
  - `set name` - same as above but save it as `name` (you should always use this syntax)
  - `remove name` - deletes any bookmarks containing `name`
  - `remove *` - deletes all bookmarks
+ - `update` - update the current bookmark (only works if watching via `resume`)
 
 ---
 
@@ -37,7 +38,7 @@ options:
 Resume playing from the location denoted in a bookmark. Its behavior is as follows:
 
  - `resume` - start playing from the most recently added bookmark
- - `resume name` - start playing from the bookmark that matches name
+ - `resume name` - start playing from the bookmark that matches `name`
  - `resume [name] next` - as above, but start at the beginning of the next playlist item
 
 ## Creating a Bookmark
@@ -64,9 +65,15 @@ start playing at the saved playlist position and current time. I could also say
 
 This command has one additional option. You can add `next` to the end of the
 command to start playing at the very beginning of the next file. So if you
-always call `bookmark` at the end of any episode, you can say `sibyl resume
+always call `bookmark set` at the end of any episode, you can say `sibyl resume
 next` to start the next file right away. Of course, this works with names too,
 so you could do `sibyl resume nightvale next` as well.
+
+## Updating a Bookmark
+
+If you start watching something again with `sibyl resume nightvale` but don't
+finish the playlist, you can update the bookmark's playlist position with
+`sibyl bookmark update`. Doing `sibyl bookmark set nightvale` would also work.
 
 ## Managing Bookmarks
 
@@ -109,7 +116,8 @@ The name of the current file is stored as well for additional info and in case
 a directory contains badly formed file names that don't sort correctly. The
 current time must be `[hh:m]m:ss`. The timestamp is created using python's
 `time.time()` function. On UNIX-like platforms, this is the number of seconds
-since January 1, 1970. The `bm_file` should always end in a blank newline. If
+since January 1, 1970. The file should always end in a blank newline. If
 you follow all these restrictions, you can directly edit the bookmark file if
 you want to. Any manual edits to the file will not be seen until a restart of
-Sibyl.
+Sibyl. Modifying bookmarks with the `bookmark` command before restarting will
+erase any manual edits done to the file.

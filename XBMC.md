@@ -27,8 +27,8 @@ to allow for long playlist loading.
 * [`random`](#random): play random song - random [include -exclude]
 * [`remote`](#remote): execute remote buttons in order - remote (lrudeb)[...]
 * [`restart`](#restart): start playing again from 0:00
-* [`search`](#search): search all paths for matches - search [include -exclude]
 * [`seek`](#seek): go to a specific time - seek [hh:]mm:ss
+* [`shuffle`](#shuffle): enable/disable shuffling of the current player
 * [`stop`](#stop): if xbmc is playing, stop
 * [`stream`](#stream): stream from [YouTube, Twitch (Live)] - stream url
 * [`subtitles`](#subtitles): change the subtitles - subtitles (info|on|off|next|prev|set) [index]
@@ -160,18 +160,22 @@ Go back to the beginning of the current file (i.e. seek to 0:00).
 
 ---
 
-### search
-`sibyl search search1 [search2 search3 ...]`
-
-Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
-files and folders. This command does not interact with XBMC.
-
----
-
 ### seek
 `sibyl seek [hh:m]m:ss`
 
 Seek to the given time in the current file.
+
+---
+
+### shuffle
+`sibyl shuffle (check|on|off)
+
+Control shuffling; note that there is a separate shuffle setting for the audio
+player and the video player. This command only works while something is playing.
+
+ - `check` - return whether shuffle is on or off
+ - `on` - turn shuffle on for the current player
+ - `off` - turn shuffle off for the current player
 
 ---
 
@@ -212,17 +216,6 @@ command has the following options:
 
 ---
 
-### tv
-`sibyl tv [command]`
-
-Send a command to `cec-client` to control a TV attached by HDMI. You can get a
-list of commands by entering `echo help | cec-client` on the command line of the
-HDMI connected device. Sibyl has only been tested with `on`, `standby`, `as`,
-and `status`. Note that `as` means "Active Source" and changes the TV's input
-to be the HDMI connected to the device.
-
----
-
 ### video
 `sibyl video search1 [search2 search3 ...]`
 
@@ -243,5 +236,17 @@ Same as `audios` but uses `video_dirs` to search.
 If no arguments are passed, returns the current volume as a percent. If a
 number is passed in `[0,100]` it sets the volume to the specified `percent`.
 
-[json]: http://kodi.wiki/view/Webserver#Enabling_the_webserver
-[tube]: https://github.com/rasberryrabbit/plugin.video.youtube
+---
+
+### xbmc
+`sibyl xbmc method [parameters]`
+
+This command is disabled by default. To enable it, set `chat_ctrl` to `True`.
+
+This allows you to manually send JSON calls to Kodi. If passed, parameters must
+be a dictionary i.e. `{"item":{"file":"/audio/rickroll.mp3"}` would be valid for
+the `Player.Open` method. For more details visit the [JSON-RPC API][api].
+
+ [json]: http://kodi.wiki/view/Webserver#Enabling_the_webserver
+ [tube]: https://github.com/rasberryrabbit/plugin.video.youtube
+ [api]: http://kodi.wiki/view/JSON-RPC_API/v6

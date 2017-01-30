@@ -3,48 +3,55 @@ Sibyl, decorators are the basis for its config and plug-in frameworks. Upon
 initialization, Sibyl searches the directory specified by the `cmd_dir` config
 option (default `cmds/`) for `.py` files containing decorated functions. It
 also searches in `protocols/` for `@botconf` only. All decorators can be
-imported from `lib.decorators` for use in plug-ins. Below is a short listing
-with brief descriptions. For detailed explanations and examples, click the
-links or scroll down the page.
+imported from `sibyl.lib.decorators` for use in plug-ins. Below is a short
+listing with brief descriptions. For detailed explanations and examples, click
+the links or scroll down the page.
+
+### Common Decorators
 
 * [`botcmd`](#botcmd) - chat commands
-* [`botfunc`](#botfunc) - helper functions
+* [`botconf`](#botconf) - add options to parse from the config file
+* [`botidle`](#botidle) - about once per second
 * [`botinit`](#botinit) - bot initialisation
-* [`botdown`](#botdown) - bot shutdown
+
+### Others
+
 * [`botcon`](#botcon) - successfully connected to server
 * [`botdiscon`](#botdiscon) - disconnected from server
-* [`botrecon`](#botrecon) - attempting to reconnect to server
-* [`botrooms`](#botrooms) - successfully joined a room
-* [`botroomf`](#botroomf) - failed to join a room
-* [`botstatus`](#botstatus) - received a STATUS update
+* [`botdown`](#botdown) - bot shutdown
 * [`boterr`](#boterr) - received an `ERROR` message
+* [`botfunc`](#botfunc) - helper functions
+* [`botgroup`](#botgroup) - received a `GROUP` message
 * [`botmsg`](#botmsg) - received a `PRIVATE` or `GROUP` message
 * [`botpriv`](#botpriv) - received a `PRIVATE` message
-* [`botgroup`](#botgroup) - received a `GROUP` message
-* [`botidle`](#botidle) - about once per second
-* [`botconf`](#botconf) - add options to parse from the config file
+* [`botsend`](#botsend) - a message is sent
+* [`botstatus`](#botstatus) - received a STATUS update
+* [`botrecon`](#botrecon) - attempting to reconnect to server
+* [`botroomf`](#botroomf) - failed to join a room
+* [`botrooms`](#botrooms) - successfully joined a room
 
 ## Detailed Decorator Explanations
+
+---
 
 ### botcmd
 
 This decorator makes the function available as a chat command using the name of
-the function. You can also specify a different function name with the `name`
-kwarg (defaults to the function name) and specify to hide the command from the
-help listing with the `hidden` kwarg (defaults to `False`). You can restrict
-chat commands with the `chat_ctrl` kwarg (defaults to `False`), which will
-disable the command unless the user sets the config option `chat_ctrl` to
-`True`. Finally, you can run the command in its own thread by setting
-`thread=True`. Below we define two chat commands, `foo` and `explode`, as well
-as some other triggers necessary for the latter.
+the function. You can hide the command from the help listing with the `hidden`
+kwarg (defaults to `False`). You can restrict chat commands with the
+`chat_ctrl` kwarg (defaults to `False`), which will disable the command unless
+the user sets `chat_ctrl = True` in the config. Finally, you can run the
+command in its own thread by setting `thread=True`. Below we define two chat
+commands, `foo` and `explode`, as well as some other triggers necessary for the
+latter.
 
 ```
 import time,random
-from lib.decorators import botcmd,botinit,botidle
+from sibyl.lib.decorators import botcmd,botinit,botidle
 
 @botcmd
 def foo(bot,mess,args):
-  frm = mess.get_from().get_name()
+  frm = mess.get_user().get_name()
   return 'Message from %s with args %s' % (frm,args)
 
 @botcmd(name='explode',hidden=True,ctrl=True)
@@ -69,40 +76,56 @@ def check(bot):
 
 Functions using `@botcmd` must accept 3 parameters as shown above. The `bot`
 parameter is the `SibylBot` object itself. The `mess` parameter is a
-`lib.protocol.Message` object. The `args` parameter is a list containing the
-message text that invoked the command, but not including the command name
-itself. If you return a string from the function, it will be sent as a reply to
-the user who invoked the command. These functions must have unique names across
-every plug-in. Duplicates will cause the bot to fail.
+`sibyl.lib.protocol.Message` object. The `args` parameter is a list containing
+the arguments passed in the invoking message, but not including the command
+name itself (see [Commands][cmds] for details on parsing). If you return a
+string from the function, it will be sent as a reply to the user who invoked
+the command.
+
+These functions (or the value of the `name` kwarg if set) must be unique across
+every plug-in. Duplicates will cause the bot to fail. Function names (or the
+value of the `name` kwarg) must be alphanumeric plus underscores (e.g.
+`[a-z][A-Z][0-9][_]`). If you want to be certain, you can test with
+`name.replace('_','').isalnum()`. Command names are forced to lowercase during
+bot startup.
 
 Be aware that, by default, chat commands are synchronous, and so the bot won't
 process other chat commands or hooks until it has finished executing the
 current command. If your command takes a long time to run, you should consider
-running it in a thread with `thread=True`. Please read the Threading section at
-the bottom of the page.
+running it in a thread with `thread=True`. Please read the `Race Conditions`
+section of the [Threading tutorial][thread].
 
-Finally, if you pass the `name` kwarg to the decorator, it must consist only of
-alphanumeric characters and underline [a-z][0-9][_]. Also note that sibyl
-ignores case in chat command names.
+---
 
 ### botfunc
 
 Adds the function as an attribute of the bot itself. This is useful for cases
 where other plug-ins may want to use a function. Functions using `@botfunc` are
-never used by the bot; they are only called by plug-ins.
+never used by the bot; they will only be called by plug-ins. Note, though, that
+any plugin can use these, not just the plugin in which thay are defined.
 
 ```
-from lib.decorators import botfunc
+from sibyl.lib.decorators import botfunc,botcmd
 
 @botfunc
 def reply(bot,text,mess):
   bot.send(text,mess.get_from())
+
+@botcmd
+def test(bot,mess,args):
+  bot.reply('It works!',mess)
 ```
 
 The bot is always passed as the first parameter, but other than that functions
 using `@botfunc` can define whatever additional parameters they like. These
 functions must have unique names across all plug-ins. Duplicates will be
 overwritten in no particular order.
+
+When calling the function, do not pass `bot` explicitly; during plugin loading
+Sibyl binds `@botfunc` functions to itself, meaning the `SibylBot` object
+will be passed as an implicit first parameter.
+
+---
 
 ### botinit
 
@@ -111,7 +134,7 @@ for initialising variables or reading data files. These functions are run in
 `__init__` inside `sibylbot.py`.
 
 ```
-from lib.decorators import botinit
+from sibyl.lib.decorators import botinit
 
 @botinit
 def init(bot):
@@ -120,16 +143,19 @@ def init(bot):
 
 These functions must accept exactly 1 parameter, which is the bot itself. Also
 note that `@botinit` functions are called after config values have already been
-loaded. Init functions from multiple plug-ins are not guaranteed to execute in
-a specific order.
+loaded, so feel free to use `bot.opt()`. Init functions from multiple plug-ins
+are not guaranteed to execute in a specific order.
+
+---
 
 ### botdown
 
-The function will run when the bot is restarting or shutting down. The bot is
-already disconnected from the chat server at this point.
+The function will run when the bot is shutting down (included rebooting). The
+bot is already disconnected from all chat servers at this point so sending
+won't work.
 
 ```
-from lib.decorators import botdown
+from sibyl.lib.decorators import botdown
 
 @botdown
 def save_config(bot):
@@ -139,6 +165,8 @@ def save_config(bot):
 These functions must accept exactly 1 parameter, which is the bot itself.
 Multiple `@botdown` functions are not guaranteed to execute in a specific order.
 
+---
+
 ### botcon
 
 The function will run whenever the bot successfully connects to the chat
@@ -147,7 +175,7 @@ do anything else.
 
 ```
 import time
-from lib.decorators import botinit,botcon,botcmd
+from sibyl.lib.decorators import botinit,botcon,botcmd
 
 @botinit
 def init(bot):
@@ -158,13 +186,17 @@ def connected(bot,proto):
   bot.last_connect[proto] = time.time()
 
 @botcmd
-def uptime(bot,mess,args):
-  t = time.asctime(time.localtime(bot.last_connect[proto]))
+def alive(bot,mess,args):
+  pname = mess.get_protocol().get_name()
+  t = time.asctime(time.localtime(bot.last_connect[pname]))
   return 'Connected since '+t
 ```
 
 These functions must accept 2 parameters. The first is the bot itself and the
-second is the name of the protocol that connected.
+second is the name of the protocol that connected. If you need the protocol
+object itself use `bot.get_protocol()`.
+
+---
 
 ### botdiscon
 
@@ -174,33 +206,36 @@ This includes failing a reconnection attempt. We'll call the below example
 
 ```
 import time
-from lib.decorators import botconf,botdiscon
+from sibyl.lib.decorators import botconf,botdiscon
 
 @botconf
 def conf(bot):
   return {'name':'file',
           'default':'data/sibyl_discon.log',
-          'valid':bot.conf.valid_file}
+          'valid':bot.conf.valid_wfile}
 
 @botdiscon
 def log(bot,proto,e):
   with open(bot.opt('discon.file'),'a') as f:
-    f.write('%s | %s\n' % (time.asctime(),e.__class__.__name__))
+    f.write('%s | %s:%s\n' % (time.asctime(),proto,e.__class__.__name__))
 ```
 
 These functions must accept exactly 3 parameters. The first is the bot itself,
 the second is the name of the protocol that disconnected, and the third is the
 exception raised by the disconnect. It can be any of: `ConnectFailure`,
-`PingTimeout`, `ServerShutdown` which can be imported from `lib.protocol`.
+`PingTimeout`, `ServerShutdown` which can be imported from `sibyl.lib.protocol`.
+
+---
 
 ### botrecon
 
 The function will run whenever the bot attempts to reconnect after having
-disconnected. It runs just before we try to reconnect. Once the result of the
-connection attempt is known, `@botcon` or `@botdiscon` will run as needed.
+disconnected. It runs just before the bot tries to reconnect. Once the result
+of the connection attempt is known, `@botcon` or `@botdiscon` will run as
+needed.
 
 ```
-from lib.decorators import botinit,botrecon,botcmd
+from sibyl.lib.decorators import botinit,botrecon,botcon
 
 @botinit
 def init(bot):
@@ -220,13 +255,15 @@ def reset(bot,proto):
 These functions must accept 2 parameters. The first is the bot itself and the
 second is the name of the protocol that is attempting to reconnect.
 
+---
+
 ### botrooms
 
 The function is run upon successfully joining a room, whether at bot
 initialisation, or when running a chat command.
 
 ```
-from lib.decorators import botrooms
+from sibyl.lib.decorators import botrooms
 
 @botrooms
 def announce(bot,room):
@@ -235,7 +272,9 @@ def announce(bot,room):
 ```
 
 These functions must accept exactly 2 parameters. The first is the `bot` itself,
-and the second is the `lib.protocol.Room` object that was joined.
+and the second is the `sibyl.lib.protocol.Room` object that was joined.
+
+---
 
 ### botroomf
 
@@ -243,7 +282,10 @@ Same as `@botrooms` except run when the bot fails to join a room. It also takes
 a third parameter, `error`, which is a string describing the reason for failure.
 
 ```
-from lib.decorators import botroomf
+from sibyl.lib.decorators import botroomf
+
+import logging
+log = logging.getLogger(__name__)
 
 @botroomf
 def room_fail(bot,room,error):
@@ -251,27 +293,32 @@ def room_fail(bot,room,error):
   bot.log.error('Failed to join room "%s" (%s)' % (room,error))
 ```
 
+---
+
 ### botstatus
 
 The function will be run upon receiving a message with type `Message.STATUS`.
 Which should be whenever a user logs on, changes their status, or logs off.
 
 ```
-from lib.decorators import botstatus
-from lib.protocol import Message
+from sibyl.lib.decorators import botstatus
+from sibyl.lib.protocol import Message
 
 @botstatus
 def hello(bot,mess):
   if mess.get_status()[0]==Message.AVAILABLE:
-    frm = mess.get_from()
-    bot.send('Welcome back %s!' % frm.get_name(),frm)
+    name = mess.get_user().get_name()
+    bot.send('Welcome back %s!' % name,mess.get_from())
 ```
 
 They must accept exactly 2 parameters: `bot` is the bot itself and `mess` is a
-`lib.protocol.Message` object. Note that `mess.get_status()` returns a tuple of
-the form `(status,msg)` where `status` is any of: `Message.UNKNOWN`,
+`sibyl.lib.protocol.Message` object. Note that `mess.get_status()` returns a
+tuple of the form `(status,msg)` where `status` is any of: `Message.UNKNOWN`,
 `Message.OFFLINE`, `Message.EXT_AWAY`, `Message.AWAY`, `Message.DND`,
-`Message.AVAILABLE` and `msg` is the user's custom status text.
+`Message.AVAILABLE` and the second field in the tuple, `msg`, is the user's
+custom status text (e.g. "Out to lunch").
+
+---
 
 ### boterr
 
@@ -279,15 +326,20 @@ The function will be run upon receiving a message with type `Message.ERROR`.
 Doing anything significant with these is usually protocol specific.
 
 ```
-from lib.decorators import boterr
+from sibyl.lib.decorators import boterr
+
+import logging
+log = logging.getLogger(__name__)
 
 @boterr
-def log(bot,mess):
-  bot.log.err('Received ERROR message: mess.get_text())
+def error(bot,mess):
+  log.error('Received ERROR message: "%s"' % mess.get_text())
 ```
 
 They must accept exactly 2 parameters: `bot` is the bot itself and `mess` is a
-`lib.protocol.Message` object.
+`sibyl.lib.protocol.Message` object.
+
+---
 
 ### botmsg
 
@@ -296,7 +348,7 @@ The function will be run upon receiving a message of type either
 message would invoke one.
 
 ```
-from lib.decorators import botmsg
+from sibyl.lib.decorators import botmsg
 
 @botmsg
 def replace(bot,mess,cmd):
@@ -306,32 +358,38 @@ def replace(bot,mess,cmd):
 ```
 
 These functions must accept exactly 3 parameters: `bot` is the bot itself,
-`mess` is a `lib.protocol.Message` object, and `cmd` is a list containing the
-command name and args if one will be run (e.g.
+`mess` is a `sibyl.lib.protocol.Message` object, and `cmd` is a list containing
+the command name and args if one will be run (e.g.
 `['bookmark','set','bob-southpark]`). If the message isn't running a command,
 then `cmd` will be `None`. Thus functions can decide not to execute if the
 invoking message is running a chat command.
+
+---
 
 ### botpriv
 
 Just like `@botmsg` but only activates for `Message.PRIVATE` messages.
 
+---
+
 ### botgroup
 
 Just like `@botmsg` bot only activates for `Message.GROUP` messages.
 
+---
+
 ### botidle
 
-The function will be called in the bot's idle loop, or approximately once per
-second (exact frequency not guaranteed). This can be used, for example, to set
-an alarm by constantly checking the current time. You can specify a frequency
-for execution with the `freq` kwarg, although this can never be lower than the
-`idle_freq` config option. Finally, the hook will run in its own thread if you
-set the `thread` kwarg to `True`.
+The function will be called approximately once per second by default (exact
+frequency not guaranteed). This can be used, for example, to set an alarm by
+constantly checking the current time. You can specify a frequency for execution
+with the `freq` kwarg, although this can never be lower than the `idle_freq`
+config option. Finally, the hook will run in its own thread if you set the
+`thread` kwarg to `True`.
 
 ```
 import time
-from lib.decorators import botinit,botidle
+from sibyl.lib.decorators import botinit,botidle
 
 @botinit
 def init(bot):
@@ -344,8 +402,8 @@ def chime(bot):
     return
   if t.tm_min==0:
     bot.last_chime = t.tm_hour
-    for proto in bot.protocols:
-      for room in proto.get_rooms(in_only=True):
+    for proto in bot.protocols.values():
+      for room in proto.get_rooms():
         proto.send("Ding! It's %i o'clock!" % t.tm_hour,room)
 ```
 
@@ -358,15 +416,17 @@ is an internal counter for each `@botidle` hook. If a hook takes longer than
 the `idle_time` config option, sibyl increments its counter. If the hook
 finishes within the limit, the counter is instead decremented (minimum 0). Once
 the counter for a given hook reaches the `idle_count` config option, the hook
-will be deleted. In this way, only hooks that consistently exceed the time limit
-will be disabled.
+will be deleted. In this way, only hooks that consistently exceed the time
+limit will be disabled. So, by default, if a given hook takes longer than `0.1`
+seconds `5` times in a row, it will be disabled.
 
-In general @botidle hooks should only take a fraction of a second to execute;
+In general `@botidle` hooks should only take a fraction of a second to execute;
 otherwise the bot may become slow to respond. If you have a hook that takes
 longer than a second, you should consider running it in its own thread by
-setting `thread=True`. Please read the Threading section at the bottom of this
-page.
+setting `thread=True`. Please read the `Race Conditions` sections in the
+[Threading tutorial][thread].
 
+---
 
 ### botconf
 
@@ -377,7 +437,7 @@ all be set to default or read from the config file before `@botinit` functions
 are called.
 
 ```
-from lib.decorators import botconf
+from sibyl.lib.decorators import botconf
 
 @botconf
 def conf(bot):
@@ -404,81 +464,41 @@ have the key `'name'`. Optionally they may also contain `'default'`, `'req'`,
 `'parse'`, `'valid'`, and `'post'`. For more explanation see [the config
 section on the Plug-Ins page][plug].
 
-## Threading
+---
 
-Although both `@botcmd` and `@botidle` have a `thread` option, it is still up
-to you, the developer, to ensure thread-safety. Read and write operations by
-themselves are mostly thread safe. However, reading and then writing is usually
-not. For example let's say your plugin has an integer variable `num`:
+### botsend
 
-```
-# Initialization example
-@botinit
-def init(bot):
-  bot.add_var(num,0)
+The function will be called whenever sibyl sends a message. This hook is used,
+for example, in the `room.bridge` functionality to bridge multiple chat rooms.
 
-# Chat command example
-@botcmd(thread=True)
-def example(bot,mess,args):
-
-  # Thread-safe read followed by logic depending on the value of x
-  # x = bot.num
-
-  # Thread-safe write
-  # bot.num = 5
-
-  # Not thread-safe
-  bot.num += 1
-```
-
-In the last example with `+=` we could also write it as `bot.num = bot.num+1`.
-This is a problem, because it's possible another thread could change the value
-of `bot.num` in between the read (right side of equals) and write (left side).
-Here's a quick step-by-step of how this could happen:
+**IMPORTANT:** If you call `bot.send()` inside an `@botsend` hook, always pass
+`hook=False` to prevent infinite looping.
 
 ```
- 1) A user calls the example command in chat
- 2) Sibyl spawns a new thread (we'll call it T1) and runs the command in it
- 3) T1 reaches "bot.num += 1"
- 4) T1 reads the value of bot.num and gets 3
- 5) Another user calls the example command in chat, interrupting T1
- 6) Sibyl spawns a new thread T2 and runs the command in it
- 7) T2 reaches "bot.num += 1"
- 8) T2 reads the value of bot.num and gets 3
- 9) T2 adds 1 and stores bot.num to be 4
-10) T2 exits
-11) T1 resumes where it left off
-12) T1 still has its old value for bot.num which is 3
-13) T1 adds 1 and stores bot.num to be 4
-14) T1 exits
+import requests,lxml,re
+from sibyl.lib.decorators import botsend
+
+@botsend
+def link_echo(bot,text,to):
+
+  urls = re.findall(r'(https?://[^\s]+)', text)
+  s = ''
+  for (i,url) in enumerate(urls):
+    r = requests.get(url)
+    title = lxml.html.fromstring(r.content).findtext('.//title').strip()
+    s += '[%s] %s ' % (i+1,title)
+  if s:
+    bot.send(s[:-1],to,hook=False)
 ```
 
-The end result is that, even though we started with `3` and incremented twice
-with `bot.num += 1`, the final value isn't `5` as might be expected. Instead,
-in this particular instances, it's `4`. It is your job to make certain things
-like this don't happen. What makes this annoying to debug is that the behavior
-will be inconsistent; sometimes the end value will be `4` and sometimes it will
-be `5`. For this purpose, you can use python's `threading.Lock`,
-`threading.Event`, and `Queue.Queue` classes. For an example of these, you can
-look at the `library` command from the plugin of the same name.
+The function must accept exactly 3 parameters: `bot` is the bot itself, `text`
+is the body of the message as `unicode`, and `to` is the `User` or `Room`
+object to which the message is being sent.
 
-### Built-in Commands
-
-The following commands and objects in `SibylBot` are guaranteed thread-safe:
-
- - `del_hook`
- - `get_protocol`
- - `has_plugin`
- - `log`
- - `opt`
- - `quit`
- - `reboot`
- - `send`
-
-The following are not guaranteed thread-safe in every situtation, but might
-still be usable in a thread if you know what you're doing:
-
- - `conf`
- - `run_cmd`
+Also note that this hook will only be called if plug-ins follow convention and
+call `bot.send()`; if they call `protocol.send()` directly, that message will
+not execute `@botsend` hooks.
 
  [plug]: https://github.com/TheSchwa/sibyl/wiki/Dev-Plug-Ins#adding-config-options
+ [thread]: https://github.com/TheSchwa/sibyl/wiki/Dev-thread
+ [cmds]: https://github.com/TheSchwa/sibyl/wiki/Commands

@@ -8,4 +8,4 @@ be if you are a regular user looking for installation or configuration help.
 
  [alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm
  [email]: https://github.com/TheSchwa/sibyl/wiki/Dev-email
- [thread]: https://github.com/TheSchwa/sibyl/wiki/Dev-thread
+ [thread]: https://github.com/TheSchwa/sibyl/wiki/Dev-threading

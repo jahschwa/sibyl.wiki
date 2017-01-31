@@ -1,7 +1,9 @@
 Threading is a powerful tool that allows you to perform tasks in the background
-while continuing execution of the main program. However, you have to be aware of
-the dangers and requirements of threading to prevent weird and hard-to-trace
-behavior resulting from concurrency.
+while continuing execution of the main program. However, you have to be aware
+of the dangers and requirements of threading to prevent weird and hard-to-trace
+behavior resulting from concurrency. Most of this tutorial will be using
+python's [threading module][thread] although we will also be using the `Queue`
+class from the [Queue module][queue] because it is thread-safe.
 
 ## Race Conditions
 
@@ -27,6 +29,10 @@ def example(bot,mess,args):
 
   # Thread-safe write
   # bot.num = 5
+
+  # Not thread-safe when taken together
+  # x = bot.num
+  # bot.num = x+1
 
   # Not thread-safe
   bot.num += 1
@@ -56,23 +62,24 @@ Here's a quick step-by-step of how this could happen:
 
 The end result is that, even though we started with `3` and incremented twice
 with `bot.num += 1`, the final value isn't `5` as might be expected. Instead,
-in this particular instance, it's `4`. It is your job to make certain things
-like this don't happen. What makes this annoying to debug is that the behavior
+in this particular instance, it's `4`. It is your job to prevent things like
+this from happening. What makes this annoying to debug is that the behavior
 will be inconsistent; sometimes the end value will be `4` and sometimes it will
-be `5`. For this purpose, you can use python's `threading.Lock`,
+be `5` depending on exactly where in its execution the first thread is
+interrupted. For this purpose, you can use python's `threading.Lock`,
 `threading.Event`, and `Queue.Queue` classes.
 
 ## Using Locks
 
 A very easy way to fix this issue is with the `threading.Lock` class. A `Lock`
-basically protects a single variable from encountering race conditions. When you
-call `Lock.acquire()` python waits until no other thread is using the `Lock` and
-then continues. Once you are done using the protected variable, you have to call
-`Lock.release()` so other threads can use the variable. As long as every thread
-that accesses the variable respects its `Lock`, race conditions are impossible
-because threads cannot perform `+=` while another thread is in the middle of its
-own `+=`. They have to wait until the `Lock` is available, which is after the
-entire `+=` operation completes.
+basically allows you to protect variables from encountering race conditions.
+When you call `Lock.acquire()` python waits until no other thread is using the
+`Lock` and then continues. Once you are done using the protected variable, you
+have to call `Lock.release()` so other threads can use the variable. As long as
+every thread that accesses the variable respects its `Lock`, race conditions
+are impossible because threads cannot perform `+=` while another thread is in
+the middle of its own `+=`. They have to wait until the `Lock` is available,
+which is only after the entire `+=` operation completes.
 
 ```
 from threading import Lock
@@ -141,13 +148,13 @@ on the command line even while our program is executing other stuff in the
 background. Without threading (or separate processes) this would be impossible;
 you wouldn't be able to enter more text until the program finished processing
 the previous text. We'll make a small, but representative, Sibyl instance via a
-`Bot` class, send it message on the command line, and monitor what it's doing
+`Bot` class, send it messages on the command line, and monitor what it's doing
 with a log file.
 
 ### BufferThread Class
 
 First let's get right into threading. Our `Bot` will be running in the main
-thread and interfacting with our protocol, so we need a separate thread for user
+thread and interacting with our protocol, so we need a separate thread for user
 input to make sure our bot's execution doesn't prevent the user from sending
 messages. We'll call it `BufferThread`, since it's going to be effectively
 buffering user input, and inherit from the `threading.Thread` class. We'll start
@@ -234,11 +241,11 @@ class ThreadProtocol(object):
 Like in a Sibyl protocol, we'll have a `connect()` method, which in our case
 will spawn a new thread to listen for user input. In keeping with a real
 protocol, we added a way to simulate a disconnect, namely if the user enters
-nothing at the prompt. Note that we want to call `start()` on our thread because
-it immediately returns. If we called `run()` on the thread, our program would be
-stuck in that method (called "blocking") until it finished. Calling `start()`
-sets up a new thread and then calls `run()` in that new thread so it doesn't
-block.
+nothing at the prompt. Note that we want to call `start()` on our thread
+because it immediately returns. If we called `run()` on the thread, our program
+would be stuck in that method (i.e. `run()` is "blocking" whereas `start()` is
+"non-blocking") until it finished. Calling `start()` sets up a new thread and
+then calls `run()` in that new thread so it doesn't block our main program.
 
 ```
 from threading import enumerate as enum
@@ -264,15 +271,16 @@ The last method in our `ThreadProtocol` is `process()`, which our `Bot` will
 call to get new messages. Again, our `BufferThread` will add messages to a
 `Queue` in the background (called "asynchronously" because it is separate from
 the main thread) and then our `Bot` will retrieve messages by calling
-`process()` when it's ready for them. One more important note, our `Bot` detects
-a "disconnect" when our protocol raises an exception. However, as noted in the
-"Exceptions" section, we can't just raise it from our `BufferThread` because the
-`Bot` would never see it. Instead we have to handle it separately in the
-`BufferThread` (where the thread quits) and in our `ThreadProtocol` (where we
-will actually raise an exception). One final note, in a real protocol we would
-want the `process()` method to handline all messages before returning, e.g.
-`while not self.queue.empty():` but for this tutorial I think having it do one
-message and then return is more informative about threading.
+`process()` when it's ready for them. One more important note, our `Bot`
+detects a "disconnect" when our protocol raises an exception. However, as
+stated in the [Exceptions section](#exceptions), we can't just raise it from
+our `BufferThread` because the `Bot` would never see it. Instead we have to
+handle it separately in the `BufferThread` (where the thread quits) and in our
+`ThreadProtocol` (where we will actually raise an exception). One final note,
+in a real protocol we would want the `process()` method to handle all messages
+before returning, e.g. `while not self.queue.empty():` but for this tutorial I
+think having it do one message and then return is more informative about
+threading.
 
 ```
   def process(self):
@@ -373,7 +381,7 @@ import time,traceback
 Next we'll write the `_cb_message()` function ("cb" is short for "callback").
 This is how our protocol will give messages to the bot for processing. In our
 case we're just going to log the message and call another function that will
-just idle for a few seconds to help demonstrate how threading works. This will
+idle for a few seconds to help demonstrate how threading works. This will
 simulate a chat command that takes a long time to execute.
 
 ```
@@ -392,15 +400,15 @@ import time
     self.log.info('Done running takes_forever()')
 ```
 
-The last things we're going to do in our `Bot` is have it log `CHIME!` once a
+The last thing we're going to do in our `Bot` is have it log `CHIME!` once a
 minute at `:00` seconds. This will be instructive because our `chime()`
 function will not be threaded. That means it could be delayed by
 `takes_forever()` and in the log you might see `CHIME!` a few seconds after
 `:00`. Ideally our `chime()` function would be called once a second since we
-have `time.sleep(1)` in our bot's main loop and we could just check if the
-current time is an even minute with `:00` seconds, but that's not guaranteed to
-be the case because of the reasons mentioned above. We could also solve this
-problem by threading, since `chime()` would then not have to wait for
+have `time.sleep(1)` in our bot's main loop and in such a case we could just
+check if the current time is an even minute with `:00` seconds, but that's not
+guaranteed here because of the reasons mentioned above. We could also solve
+this problem by threading, since `chime()` would then not have to wait for
 `takes_forever()` to finish, but that's less instructive in this case. We need
 to add some new lines to `__init__()` and `serve()` as well.
 
@@ -437,8 +445,8 @@ class Bot(object):
 
 ### Main Method
 
-If you wanted, you could open the python interpreter, import `Bot`, and start it
-from there; by for convenience let's make our script executable from the
+If you wanted, you could open the python interpreter, import `Bot`, and start
+it from there; but for convenience let's make our script executable from the
 command line. To be smart about it, we'll add a check so that you can still
 import `Bot` if you want to. Near the top we'll put:
 
@@ -478,7 +486,8 @@ you can do `tail -f thead.log` to watch a file as it is updated.
  - The log file `thread.log` will be in the same directory as the script you run
  - About every minute at `:00` you will see `CHIME!` logged
  - Pressing enter at the prompt without entering text simulates a disconnect
- - You can send as many messages as fast as you want because of the threading
+ - After a disconnect you'll have to wait a bit for the prompt to reappear before sending more
+ - Otherwise you can send as many messages as fast as you want because of the threading
  - To end the program just do `Ctrl+C` or the equivalent on your OS
 
 First send a single message and follow what happens in the log file. Here's a
@@ -501,18 +510,22 @@ some text, the next prompt wouldn't appear until the bot was competely done
 processing that message (in this case about 5 seconds later).
 
 Again, note that `chime()` isn't using threading, so unlike sending text at the
-prompt, `chime()` can be delayed by `takes_forever()`. Send a few messages as
-the seconds on your computer clock is getting close to `:00`. You'll see that
-`CHIME!` appears later than intended because it isn't threaded and got held up
-by the bot doing other things.
+prompt, `chime()` can be delayed by `takes_forever()`. Send a message or two as
+the seconds on your computer clock are around `:59`. You'll see that `CHIME!`
+appears later than intended because it isn't threaded and got held up by the
+bot doing other things.
 
 Finally, press enter at the prompt without typing anything. This simulates a
 disconnect and ends the current `BufferThread`. Once the `Bot` is finished
-processing any queued messages, it will catch the disconnect and reconnect.
-You'll be able to see this easily because a new thread will be spawned, and the
-number in the log and the prompt will change. Note that you won't be able to
-enter any new text until the bot finally reconnects and a new prompt appears.
+processing any queued messages, it will catch the `Disconnected` exception
+raised by the `ThreadProtocol` and reconnect. You'll be able to see this easily
+because a new thread will be spawned, and the number in the log and the prompt
+will change. Note that you won't be able to enter any new text until the bot
+finally reconnects and a new prompt appears.
 
 To test your comprehension, try commenting every line in `example/thread.py`. If
 you really know what the code is doing, you should be able to write informative
 comments that can explain it to another programmer.
+
+ [thread]: https://docs.python.org/2/library/threading.html
+ [queue]: https://docs.python.org/2/library/queue.html

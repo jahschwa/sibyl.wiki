@@ -116,20 +116,22 @@ message passing. Your main thread could periodically check the status of a
 
 The following commands and objects in `SibylBot` are guaranteed thread-safe:
 
- - `del_hook`
- - `get_protocol`
- - `has_plugin`
- - `log`
- - `opt`
- - `quit`
- - `reboot`
- - `send`
+ - `del_cmd()`
+ - `del_hook()`
+ - `get_protocol()`
+ - `has_plugin()`
+ - `log()`
+ - `opt()`
+ - `quit()`
+ - `reboot()`
+ - `send()`
+ - `which()`
 
 The following are not guaranteed thread-safe in every situtation, but might
 still be usable in a thread if you know what you're doing:
 
  - `conf`
- - `run_cmd`
+ - `run_cmd()`
 
 ## Threading Example
 

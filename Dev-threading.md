@@ -497,7 +497,7 @@ step-by-step of what's happening:
  2. You enter some text at the prompt and press enter
  3. The `BufferThread` adds your message to the `Queue`
  4. The bot finishes `time.sleep(1)` and calls `process()` on the `ThreadProtocol`
- 5. The `ThreadProtocol` sees a message in the `Queue` and calls `_cb_message()` sending it to the `Bot`
+ 5. The `ThreadProtocol` sees a message in the `Queue` and calls `_cb_message()`
  6. The `Bot` calls `takes_forever()` and gets "stuck" for 5 seconds
  7. The bot calls `chime()`
  8. The bot is back to `time.sleep(1)` and the whole process is ready to start again

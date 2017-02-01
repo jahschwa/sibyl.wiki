@@ -24,6 +24,24 @@ you just do `sibyl audio A Song.mp3` it won't work right, because instead of
 seeing the entire file name as a single argument, sibyl will see `A` as the
 first parameter and `Song.mp3` as the second parameter.
 
+```
+Sample commands broken down into parts:
+
+sibyl help errors
+ - sibyl = nick name
+ - help = command
+ - errors = first parameter
+
+!play A Song.mp3
+ - ! = cmd_prefix (if set in config file)
+ - A = first paramter
+ - Song.mp3 = second parameter
+
+!play "A Song.mp3"
+ - ! = cmd_prefix (if set in config file)
+ - A Song.mp3 = first parameter
+```
+
 Finally, you can redo your last command. You can do so by calling the `redo`
 command. If you have `cmd_prefix` set, you can also redo your last command by
 sending it twice, e.g. `!!` is the same as `sibyl redo`.
@@ -40,17 +58,7 @@ Second, you can get fine-grained control of running commands using sibyl's
 
 You can use the `help` command to get a list of all chat commands and brief
 descriptions, or you can use `help [name]` to get help for a specific command.
-Entries in the help text are formatted so that:
-
-
-with the bot's nick name (default `sibyl`) or the command prefix (default none)
-is only necessary in a room. Normally spaces are used to separate arguments to
-a command, but sibyl does support quote blocking. So, for example, if you need
-to pass a file name with spaces you can do it with `sibyl video "File
-Name.mkv"`. The commands explained on this page are built-in to sibyl, not in a
-plug-in, and so are always available. Some commands are restricted by the
-`chat_ctrl` config option and can only be used if you set it to `True` (default
-`False`).
+For details on the formatting of `help` entries see [its section](#help).
 
 ## Plug-Ins
 

@@ -10,9 +10,9 @@ with sibyl's nick name in that chat room. For example `sibyl help`. If you set
 `cmd_prefix = !` in the config file, you can do `!help` in a chat room.
 
 When you run a command, you can put additional text after the command name.
-This additional text will be passed to the command, and will be called
-parameters or arguments. For example, to get help for the `errors` command, we
-would call `sibyl help errors`. The `help` command then receives `errors` as an
+This additional text will be passed to the command, and we will refer to it
+as "parameters" or "arguments". For example, to get help for the `errors` command,
+we would call `sibyl help errors`. The `help` command then receives `errors` as an
 argument, and will only display information about the `errors` command.
 
 Sibyl uses spaces as the argument separator, so some commands accept multiple

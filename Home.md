@@ -28,9 +28,12 @@ individual plug-in articles on this wiki.
 
 ### Config Options
 
-You can find explanations of most config options in `sibyl.conf.default`. For
-black- and white-listing users, visit [this page][bw]. Chat protocols may have
-their own config options, which are explained on their wiki pages.
+For most users, the explanations in [`sibyl.conf.default`][def] will probably
+be enough to understand how to configure the bot. However, there is more
+detailed info available on the [Config page][conf]. Of particular note is the
+ability to black- and white-list users, explained on [this page][bw]. Finally,
+chat protocols may have their own config options, which are explained on their
+individual wiki pages.
 
 ### Contact
 
@@ -78,4 +81,6 @@ directories:
 [jab]: https://sourceforge.net/projects/pythonjabberbot/
 [read]: https://github.com/TheSchwa/sibyl/blob/master/README.md
 [dev]: https://github.com/TheSchwa/sibyl/wiki/Dev
+[def]: https://github.com/TheSchwa/sibyl/blob/master/sibyl.conf.default
+[conf]: https://github.com/TheSchwa/sibyl/wiki/Config
 [bw]: https://github.com/TheSchwa/sibyl/wiki/BW-List

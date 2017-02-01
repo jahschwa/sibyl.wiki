@@ -10,10 +10,10 @@ with sibyl's nick name in that chat room. For example `sibyl help`. If you set
 `cmd_prefix = !` in the config file, you can do `!help` in a chat room.
 
 When you run a command, you can put additional text after the command name.
-This additional text will be passed to the command, and we will refer to it
-as "parameters" or "arguments". For example, to get help for the `errors` command,
-we would call `sibyl help errors`. The `help` command then receives `errors` as an
-argument, and will only display information about the `errors` command.
+This additional text will be passed to the command, and we will refer to it as
+"parameters" or "arguments". For example, to get help for the `errors` command,
+we would call `sibyl help errors`. The `help` command then receives `errors` as
+an argument, and will only display information about the `errors` command.
 
 Sibyl uses spaces as the argument separator, so some commands accept multiple
 arguments, e.g. `sibyl bookmark set nightvale`. Here, the first parameter is
@@ -48,11 +48,16 @@ sending it twice, e.g. `!!` is the same as `sibyl redo`.
 
 ## Controlling Access
 
-Commands can be restricted in two ways. First, certain commands are dangerous if
-misused, and so can only be used if `chat_ctrl = True` is set in your config.
-Second, you can get fine-grained control of running commands using sibyl's
-[Black/White list][bw-list]. Attempting to run a command that is restricted by
-`chat_ctrl` or `bw_list` will result in an error response.
+You can get fine-grained control of who can execute which commands using
+sibyl's [Black/White list][bw-list]. This is set in the config file with the
+`bw_list` option. Note that if you don't set `bw_list`, the default behavior is
+to allow any user to execute any command, except in the case explained below.
+
+Certain commands are dangerous if misused, and so are completely disabled by
+default. You can enable them by settting `chat_ctrl = True` in your config
+file. This restriction is completely separate from and overrides `bw_list`. If
+you choose to enable them, you should really consider restricting them with
+`bw_list` so only you or trusted users and run them.
 
 ## Getting Help
 

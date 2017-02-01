@@ -5,7 +5,8 @@ you use `email.key` to counteract address spoofing.
 ## Requirements
 
 You just need an e-mail account with SMTP and IMAP enabled. For config options
-below, assume `email.address` is `'sibyl@mymail.com'`.
+below, assume `email.address` is set to `'sibyl@mymail.com'` for the purpose of
+determining the default values of `email.imap` and `email.smtp`.
 
 ## Config
 
@@ -17,7 +18,7 @@ below, assume `email.address` is `'sibyl@mymail.com'`.
 
 ### Optional
 
- - `email.key` - if specified, onyl e-mails that contain it will be executed (default `None`)
+ - `email.key` - if specified, only e-mails that contain it will be executed (default `None`)
  - `email.delete` - if `True`, delete e-mails from the server after we read them (default `True`)
  - `email.imap` - IMAP server to use (default: `'imap.mymail.com'`)
  - `email.smtp` - SMTP server to use (default: `'smtp.mymail.com'`)

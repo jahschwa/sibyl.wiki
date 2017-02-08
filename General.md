@@ -9,6 +9,8 @@ commands to control the bot itself, as well as a few others.
 
 * `general.alias_depth` - max stack depth when executing aliases (default `10`)
 * `general.alias_file` - file to store aliases (default `'data/aliases.txt'`)
+* `general.calc_degrees` - use degrees instead of radians in the `calc` command
+* `general.calc_scientific` - always use scientific notation from the `calc` command
 * `general.config_rooms` - allow the `config` command in rooms (default `True`)
 * `general.log_lines` - number of lines to report in the `log` command (default `10`)
 * `general.log_time` - if `True`, include timestamps in `log` command reports (default `True`)
@@ -22,6 +24,7 @@ achieved by adding sibyl's user to the `video` group.
 ## Commands
 
 * [`alias`](#alias): add aliases for cmds - alias (info|list|add|remove|show) [name] [cmd]
+* [`calc`](#calc): perform basic math calculations
 * [`config`](#cmd-config): view and edit config - config (show|set|save|diff|reset) (opt|*) [value]
 * [`die`](#die): kill sibyl
 * [`echo`](#echo): echo some text
@@ -88,6 +91,35 @@ infinite alias loops after a set number of iterations. Finally, note that
 aliases respect the black/white list, so in the example above, let's say the
 user is black-listed from executing `echo`. Then when they tried to do `sibyl
 count` they would get `You are not allowed to run "echo"`.
+
+---
+
+### calc
+`available: $e, $pi, cos, sin, tan, exp, fact, log, log10, pow`
+
+This command uses the python interpreter to do math. All of the basic
+operations are available (`+`, `-`, `*`, `/`, `%`, `^`) as the functions listed
+below. Note that, by default, trig functions excpect and return degrees. To use
+radians set `general.calc_degrees = False` in your config.
+
+```
+function  example     description
+------------------------------------------------------------
+exp       exp(1)      exponential, looks like e^1
+fact      fact(4)     factorial, i.e. fact(4) == fact(4)
+log       log(1)      natural logarithm
+log10     log(10)     base 10 logarithm
+pow       pow(2,3)    power, looks like 2^3
+cos       cos(90)     cosine (trig)
+sin       sin(180)    sine (trig)
+tan       tan(45)     tangent (trig)
+cos-1     cos-1(0)    inverse cosine (trig)
+sin-1     sin-1(-1)   inverse sine (trig)
+tan-1     tan-1(1)    inverse tangent (trig; range [-90,90])
+```
+
+You can also use the special constants `$e` and `$pi`. For example, sending
+`calc log($e)` will give you `1.0`.
 
 ---
 

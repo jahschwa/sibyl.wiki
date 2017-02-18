@@ -28,7 +28,7 @@ This protocol requires the `xmpppy` package. You can get it in a number of ways.
  - `xmpp.priv_domain` - if `True`, only accept subscriptions from the domain in `username` (default False)
  - `xmpp.ping_freq` - how often to ping the server in seconds (default `60`, disabled `0`)
  - `xmpp.ping_timeout` - how long to wait for a ping response (default `3`)
- - `xmpp.xmpp_debug` - if `True` print `xmpppy` debug info to the terminal (default `False`)
+ - `xmpp.debug` - if `True` print `xmpppy` debug info to the terminal (default `False`)
 
 ## Notes
 

@@ -8,8 +8,8 @@ to allow for long playlist loading.
 ## Config
 
 - `xbmc.ip` - the IP address and port of XBMC (default: `'127.0.0.1:80'`)
-- `xbmc.user` - the username to login to XBMC (default: `None`)
-- `xbmc.pass` - the password to login to XBMC (default: `None`)
+- `xbmc.username` - the username to login to XBMC (default: `None`)
+- `xbmc.password` - the password to login to XBMC (default: `None`)
 - `xbmc.timeout` - seconds to wait for XBMC requests (default: `5`)
 
 ## Commands

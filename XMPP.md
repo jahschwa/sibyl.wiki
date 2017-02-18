@@ -7,9 +7,10 @@ protocols.
 This protocol requires the `xmpppy` package. You can get it in a number of ways.
 
  - Ubuntu/Debian - `sudo apt-get install python-xmpp`
- - Via pip - `sudo pip install xmpppy`
  - From source - [SourceForge project](http://xmpppy.sourceforge.net/)
  - Git repo - [normanr/xmpppy](https://github.com/normanr/xmpppy)
+
+**WARNING:** Do not use 'pip' to install the version from PyPi; it is currently broken.
 
 ## Config
 

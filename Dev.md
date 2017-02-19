@@ -38,12 +38,15 @@ API. For more details read about [writing protocols][proto].
 For debugging purposes I wrote two commands, `eval` and `exec`, that map to the
 python commands of the same name. To enable them, just copy
 `cmds-extra/debug.py` to your commands directory and set `chat_ctrl = True` in
-your config file.
+your config file. 
 
-**WARNING:** These commands implicitly allow for arbitrary code execution.<br/>
-**WARNING:** Only recommended for use on test instances.<br/>
-**WARNING:** Use on internet-facing Sibyl instances at your own risk.<br/>
-**WARNING:** At the very least, restrict them with the `bw_list` config option.
+**WARNING: USE AT YOUR OWN RISK**
+
+These commands implicitly allow for arbitrary code execution and are only
+recommended for use on local test instances. If you want to use them on an
+internet-facing Sibyl, then at the very least restrict with `bw_list` in your
+config. The sibyl project and its developers are not responsible for what
+happens due to the use of these commands.
 
  [psf]: https://www.python.org/about/gettingstarted/
  [code]: https://www.codecademy.com/learn/learn-python

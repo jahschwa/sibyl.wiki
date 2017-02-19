@@ -2,6 +2,7 @@ Ever-growing.
 
 * [What does command "X" do?](#what-does-command-x-do)
 * [Why can't Sibyl find my files?](#why-cant-sibyl-find-my-files)
+* [Can I run Sibyl on a separate machine from XBMC/Kodi?](#can-i-run-sibyl-on-a-separate-machine-from-xbmc-kodi)
 * [Can you add "X" feature?](#can-you-add-x-feature)
 * [Can I add "X" feature?](#can-i-add-x-feature)
 * [How do I get more help?](#how-do-i-get-more-help)
@@ -21,6 +22,14 @@ have to restart sibyl (possibly with `sibyl reboot`) and then rebuild the
 library. For Windows network shares (or samba on Linux) you need `pysmbc`.
 
  [cmds]: https://github.com/TheSchwa/sibyl/wiki/Commands
+
+### Can I run Sibyl on a separate machine from XBMC/Kodi?
+
+Yes, but for the `library` and `bookmark` plugins (and parts of the `xbmc`
+plugin) to work correctly, you have to make sure the paths match between both
+hosts. If not, you can use the `library.remote` config option to translate
+between the two. For more details see the [Remote Kodi Instance][remote]
+section of the library plugin page.
 
 ### Can you add "X" feature?
 
@@ -45,6 +54,7 @@ done using this project's issue tracker. Otherwise try the following:
 - email - `haas.josh.a@gmail.com`
 - Matrix - `#sibyl:terracrypt.net`
 
+ [remote]: https://github.com/TheSchwa/sibyl/wiki/Library#remote-kodi-instance
  [issue]: https://github.com/TheSchwa/sibyl/issues/new
  [dev]: https://github.com/TheSchwa/sibyl/wiki/Dev
  [pull]:https://github.com/TheSchwa/sibyl/compare

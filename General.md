@@ -95,7 +95,7 @@ count` they would get `You are not allowed to run "echo"`.
 ---
 
 ### calc
-`available: $e, $pi, cos, sin, tan, exp, fact, log, log10, pow`
+`available: $e, $pi, $time, cos, sin, tan, fact, int, log, log10`
 
 This command uses the python interpreter to do math. All of the basic
 operations are available (`+`, `-`, `*`, `/`, `%`, `^`) as the functions listed
@@ -105,11 +105,10 @@ radians set `general.calc_degrees = False` in your config.
 ```
 function  example     description
 ------------------------------------------------------------
-exp       exp(1)      exponential, looks like e^1
 fact      fact(4)     factorial, i.e. fact(4) == fact(4)
+int       int(2.5)    return the integer portion
 log       log(1)      natural logarithm
 log10     log(10)     base 10 logarithm
-pow       pow(2,3)    power, looks like 2^3
 cos       cos(90)     cosine (trig)
 sin       sin(180)    sine (trig)
 tan       tan(45)     tangent (trig)
@@ -118,8 +117,9 @@ sin-1     sin-1(-1)   inverse sine (trig)
 tan-1     tan-1(1)    inverse tangent (trig; range [-90,90])
 ```
 
-You can also use the special constants `$e` and `$pi`. For example, sending
-`calc log($e)` will give you `1.0`.
+You can also use the special constants `$e`, `$pi`, and `$time`. For example,
+sending `calc log($e)` will give you `1.0`. The `$time` variable repesents the
+current time, in seconds since the epoch (Jan 1, 1970 on unix-like).
 
 ---
 

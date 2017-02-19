@@ -15,6 +15,7 @@ command.
 * `library.audio_dirs` - directories to search for audio files (default `[]` i.e. none)
 * `library.video_dirs` - directories to search for video files (default `[]` i.e. none)
 * `library.max_matches` - max number of search results to return (default `10`; `0` is unlimited)
+* `library.remote` - used when running sibyl on a different box than Kodi
 
 ## Specifying Library Search Paths
 
@@ -43,6 +44,62 @@ they will be ignored during config parsing. If you fix them while Sibyl is
 running, you can reload `library.video_dirs` and `library.audio_dirs` with
 `sibyl library reload`. If there are new directories, you'll still have to do
 `sibyl library rebuild` to index them.
+
+## Remote Kodi Instance
+
+If you are running Sibyl on a different computer than Kodi, you have two
+choices for using this plugin. First, you can make sure all library paths are
+the same on both machines. For example, make sure the Sibyl box has your
+`Music` folder mounted at `/mnt/music` and your Kodi box also has your `Music`
+folder mounted at `/mnt/music`.
+
+**NOTE:** None of this is necessary for samba shares, unless you mount them via
+`fstab`, `autofs`, etc.
+
+The second option is to keep your existing mount points, and use the
+`library.remote` config option to translate between the two hosts. The format
+is simply:
+
+```
+library.remote = localpath1,remotepath1; localpath2,remotepath2
+```
+
+For example, maybe you have a flash drive connected to the machine running Kodi
+mounted at `/media/pi/flash/`. You have Sibyl running on another computer, and
+to give it access to that flash drive so it can build its internal library, you
+use `sshfs` to mount the flash drive as `/mnt/piflash/` on Sibyl's machine. Now
+you have the following (only the last 2 lines would go in your config file):
+
+```
+localpath (relative to sibyl): /mnt/piflash/
+remotepath (relative to Kodi): /media/pi/flash/
+
+library.video_dirs = /mnt/piflash
+library.remote = /mnt/piflash, /media/pi/flash
+```
+
+So when Sibyl builds the library it will see for example
+`/mnt/piflash/song.mp3`. But when sending a request to kodi, it will replace
+`/mnt/piflash` with `/media/pi/flash` resulting in `/media/pi/flash/song.mp3`
+which is how Kodi accesses and plays the file.
+
+Now, let's say you have an external hard drive connected to the machine running
+Kodi, and it's mounted at `/media/pi/external/`. You could give Sibyl access
+using samba ([click here][share] for more details on setting up samba). For
+this example let's call your Kodi host `Kodi` and the samba share `External`.
+We have the following (again only the last two lines are config lines):
+
+```
+localpath (relative to sibyl): smb://Kodi/External
+remotepath (relative to Kodi): /media/pi/external
+
+library.video_dirs = Kodi,External
+library.remote = smb://Kodi/External, /media/pi/external
+```
+
+Sibyl stores samba paths internally as `smb://host/share` so when sending a
+request to kodi, sibyl will change `smb://Kodi/External/movie.mkv` to
+`/media/pi/external/movie.mkv`.
 
 ## Unicode Considerations
 
@@ -113,4 +170,5 @@ Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
 files and folders. This command does not interact with XBMC.
 
  [samba]: https://bitbucket.org/nosklo/pysmbclient/src/057512c24175?at=default
+ [share]: http://raspberrypihq.com/how-to-share-a-folder-with-a-windows-computer-from-a-raspberry-pi/
  [locale]: https://wiki.archlinux.org/index.php/locale

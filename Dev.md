@@ -40,9 +40,9 @@ python commands of the same name. To enable them, just copy
 `cmds-extra/debug.py` to your commands directory and set `chat_ctrl = True` in
 your config file.
 
-**WARNING:** These commands implicitly allow for arbitrary code execution.
-**WARNING:** Only recommended for use on test instances.
-**WARNING:** Use on internet-facing Sibyl instances at your own risk.
+**WARNING:** These commands implicitly allow for arbitrary code execution.<br/>
+**WARNING:** Only recommended for use on test instances.<br/>
+**WARNING:** Use on internet-facing Sibyl instances at your own risk.<br/>
 **WARNING:** At the very least, restrict them with the `bw_list` config option.
 
  [psf]: https://www.python.org/about/gettingstarted/

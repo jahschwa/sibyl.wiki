@@ -2,7 +2,7 @@ Ever-growing.
 
 * [What does command "X" do?](#what-does-command-x-do)
 * [Why can't Sibyl find my files?](#why-cant-sibyl-find-my-files)
-* [Can I run Sibyl on a separate machine from XBMC/Kodi?](#can-i-run-sibyl-on-a-separate-machine-from-xbmc-kodi)
+* [Can I run Sibyl on a separate machine from XBMC/Kodi?](#can-i-run-sibyl-on-a-separate-machine-from-xbmckodi)
 * [Can you add "X" feature?](#can-you-add-x-feature)
 * [Can I add "X" feature?](#can-i-add-x-feature)
 * [How do I get more help?](#how-do-i-get-more-help)

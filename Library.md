@@ -17,6 +17,34 @@ command.
 * `library.max_matches` - max number of search results to return (default `10`; `0` is unlimited)
 * `library.remote` - used when running sibyl on a different box than Kodi
 
+## Commands
+
+* [`library`](#library): control media library - library (info|load|rebuild|save)
+* [`search`](#search): search all paths for matches - search [include -exclude]
+
+---
+
+### library
+`sibyl library (info|load|rebuild|save|reload)`
+
+Sibyl maintains a list of files and folders to speed up searching referred to
+as its "library". You can use this function to interact with it. The library is
+saved using python's `pickle` module.
+
+ - `info` - Respond with the last time the library was updated
+ - `load` - Load the library from the pickle file (default: `sibyl.pickle`)
+ - `rebuild` - Traverse all search directories, build the library, then save it
+ - `save` - Save the library to a pickle file (default: `sibyl.pickle`)
+ - `reload` - Reload the `library.video_dirs` and `library.audio_dirs` config options
+
+---
+
+### search
+`sibyl search search1 [search2 search3 ...]`
+
+Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
+files and folders. This command does not interact with XBMC.
+
 ## Specifying Library Search Paths
 
 The parameters `library.audio_dirs` and `library.video_dirs` are lists of
@@ -140,34 +168,6 @@ with open('sibyl_lib.pickle','r') as f:
 lib.keys()
 lib['lib_last_rebuilt']
 ```
-
-## Commands
-
-* [`library`](#library): control media library - library (info|load|rebuild|save)
-* [`search`](#search): search all paths for matches - search [include -exclude]
-
----
-
-### library
-`sibyl library (info|load|rebuild|save|reload)`
-
-Sibyl maintains a list of files and folders to speed up searching referred to
-as its "library". You can use this function to interact with it. The library is
-saved using python's `pickle` module.
-
- - `info` - Respond with the last time the library was updated
- - `load` - Load the library from the pickle file (default: `sibyl.pickle`)
- - `rebuild` - Traverse all search directories, build the library, then save it
- - `save` - Save the library to a pickle file (default: `sibyl.pickle`)
- - `reload` - Reload the `library.video_dirs` and `library.audio_dirs` config options
-
----
-
-### search
-`sibyl search search1 [search2 search3 ...]`
-
-Same as `audio` but searches both `audio_dirs` and `video_dirs` for matching
-files and folders. This command does not interact with XBMC.
 
  [samba]: https://bitbucket.org/nosklo/pysmbclient/src/057512c24175?at=default
  [share]: http://raspberrypihq.com/how-to-share-a-folder-with-a-windows-computer-from-a-raspberry-pi/

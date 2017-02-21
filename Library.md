@@ -134,16 +134,37 @@ request to kodi, sibyl will change `smb://Kodi/External/movie.mkv` to
 If you have file names that use characters outside of the ASCII set, you need to
 make certain your [locale is set correctly][locale]. Barring that, you can force
 it manually by starting Sibyl for example with `LANG=en_US.UTF-8 python run.py`.
-You can also check how python is interpreting file names with:
+You can check how python is interpreting file names with:
 
 `python -c "import sys; print sys.getfilesystemencoding()"`
 
 If it returns something other than `UTF-8` then you're likely to have a problem.
+You can list your installed locales with:
+
+`locale -a`
+
+Pick one that ends in `utf8` and makes sense based on your location/language.
+Let's say you're going to use `de_DE.utf8`. You can test that everything is
+working correctly by making sure the following returns `UTF-8`:
+
+`LANG=de_DE.utf8 python -c "import sys; print sys.getfilesystemencoding()"`
+
 Both the init script `init/sibyl.init` and the systemd unit `init/sibyl.service`
-in this repository already set the locale manually to `en_US.utf8` so if you
-have that locale installed everything should work. If not, you can list your
-locales with `locale -a` and edit your init script to use one of them that ends
-in `utf8`, for example `LANG=de_DE.utf8`.
+in this repository already set the locale manually to `en_US.utf8`. If you do
+not have that locale, you'll need to make these changes depending on which init
+method you're using. We'll use `de_DE.utf8` as the example again.
+
+```
+# For the systemd service find the line
+Environment=LANG=en_US.UTF-8
+# and replace it with
+Environment=LANG=de_DE.utf8
+
+# For the init script find the line
+export LANG=und.UTF-8
+# and replace it with
+export LANG=de_DE.utf8
+```
 
 ## Advanced Info
 

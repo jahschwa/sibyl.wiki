@@ -140,8 +140,10 @@ You can also check how python is interpreting file names with:
 
 If it returns something other than `UTF-8` then you're likely to have a problem.
 Both the init script `init/sibyl.init` and the systemd unit `init/sibyl.service`
-in this repository already set the locale manually, so if you use either of them
-to start sibyl you shouldn't encounter this problem anyway.
+in this repository already set the locale manually to `en_US.utf8` so if you
+have that locale installed everything should work. If not, you can list your
+locales with `locale -a` and edit your init script to use one of them that ends
+in `utf8`, for example `LANG=de_DE.utf8`.
 
 ## Advanced Info
 

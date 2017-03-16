@@ -39,7 +39,7 @@ The final column is just the `message` itself, hopefully some helpful text.
 Simply set `log_level = debug` in your `sibyl.conf`. You can also enable log
 messages from the `requests` module with `log_requests = True` and the
 `urllib3` module with `log_urllib3 = True`. Some protocols also provide debug
-logging, for example `xmpp_debug = True`.
+logging, for example `xmpp.debug = True`.
 
 ## Diagnosing Problems
 
@@ -67,7 +67,7 @@ If you can't debug it yourself, you should contact the writer of the plug-in.
 The end of your log file should have something helpful in it, for example:
 
 ```
-2016-08-14 21:50:16 | config   | CRI | Missing required option "chat_proto" 
+2016-08-14 21:50:16 | config   | CRI | Missing required option "protocols" 
 2016-08-14 21:50:16 | sibylbot | CRI | Error parsing config file; exiting
 ```
 

@@ -39,8 +39,8 @@ the links or scroll down the page.
 This decorator makes the function available as a chat command using the name of
 the function. You can hide the command from the help listing with the `hidden`
 kwarg (defaults to `False`). You can restrict chat commands with the
-`chat_ctrl` kwarg (defaults to `False`), which will disable the command unless
-the user sets `chat_ctrl = True` in the config. Finally, you can run the
+`ctrl` kwarg (defaults to `False`), which will disable the command unless
+the user sets `ctrl = True` in the config. Finally, you can run the
 command in its own thread by setting `thread=True`. Below we define two chat
 commands, `foo` and `explode`, as well as some other triggers necessary for the
 latter.

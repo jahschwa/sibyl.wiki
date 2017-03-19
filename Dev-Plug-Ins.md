@@ -239,6 +239,6 @@ if not bot.has_plugin('xbmc'):
 Conveniently, you can check using `SibylBot.has_plugin()` as shown above.
 
  [bot]: https://github.com/TheSchwa/sibyl/wiki/Dev-SibylBot
- [proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocols
+ [proto]: https://github.com/TheSchwa/sibyl/wiki/Dev-Protocol
  [dec]: https://github.com/TheSchwa/sibyl/wiki/Dev-Decorators
  [alarm]: https://github.com/TheSchwa/sibyl/wiki/Dev-alarm

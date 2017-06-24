@@ -141,16 +141,16 @@ def idle(bot):
   not_triggered = []
 
   # look through all our alarms
-  for alarm in bot.alarms:
+  for (mess,target) in bot.alarms:
 
     # if the alarm time has passed, send the user who sent it a message
-    if alarm[1]<=now:
+    if target<=now:
 
       # get the display name of the user from the stored Message object
-      name = alarm[0].get_user().get_name()
+      name = mess.get_user().get_name()
 
       # get the sender from the stored Message object
-      frm = alarm[0].get_from()
+      frm = mess.get_from()
 
       # send a message that looks like "Bob: ALARM!"
       bot.send(name+': ALARM!',frm)
@@ -159,7 +159,7 @@ def idle(bot):
     else:
 
       # add the alarm to our list of ones to keep
-      not_triggered.append(alarm)
+      not_triggered.append((mess,target))
 
   # replace our stored alarms with the updated list
   bot.alarms = not_triggered
@@ -285,10 +285,10 @@ def alarm(bot,mess,args):
 def idle(bot):
   now = datetime.datetime.now()
   not_triggered = []
-  for alarm in bot.alarms:
-    if alarm[1]<=now:
-      name = alarm[0].get_user().get_name()
-      frm = alarm[0].get_from()
+  for (mess,target) in bot.alarms:
+    if target<=now:
+      name = mess.get_user().get_name()
+      frm = mess.get_from()
       bot.send(name+': ALARM!',frm)
     else:
       not_triggered.append(alarm)

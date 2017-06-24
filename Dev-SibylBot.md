@@ -39,6 +39,7 @@ opt(name)                                     # return the value of the given co
 quit(msg)                                     # cleanly shutdown the bot and log msg
 reboot(msg)                                   # cleanly reboot the bot and log msg
 register_cmd(func,ns,name,ctrl,hidden,thread) # register a new chat command
+reply(text,mess,broadcast,frm,users,hook)     # reply to the specified Message
 run_cmd(cmd,args,mess,check_bw)               # run the specified command passing args and mess
 run_forever()                                 # connect and handle messages return reboot=True/False
 send(text,to,broadcast,frm,users,hook)        # send text to the specified User or Room

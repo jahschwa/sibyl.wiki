@@ -448,18 +448,13 @@ this case it just helps us remember it's our own function and not required by
 ```
 
 Next a few easy ones. For `is_connected()` we'll just use the state of our
-IMAP thread's imap object. The `disconnected()` method is called by Sibyl when
-it catches an exception from our protocol, but in our case we don't need it for
-anything. Same with `shutdown()`, which is called when the bot is quitting.
+IMAP thread's imap object. The `shutdown()` method is called by Sibyl when
+the bot is quitting, but in our case we don't need it for anything.
 
 ```
   def is_connected(self):
 
     return self.thread.imap is not None
-
-  def disconnected(self):
-
-    pass
 
   def shutdown(self):
 

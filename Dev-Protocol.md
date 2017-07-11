@@ -285,7 +285,6 @@ defined but should not be called directly.
 ```
 broadcast(text,room,frm,users)  # send text, highlighting every user in the MyRoom
 connect()                       # connect to the server or raise exceptions
-disconnected()                  # called by Sibyl if the bot disconnects
 get_nick(room)                  # return our nick name in the given MyRoom
 get_occupants(room)             # get the users in a room as a list of MyUser
 get_real(room,nick)             # return the real MyUser for the given nick

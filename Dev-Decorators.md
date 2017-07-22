@@ -479,8 +479,9 @@ import requests,lxml,re
 from sibyl.lib.decorators import botsend
 
 @botsend
-def link_echo(bot,text,to):
+def link_echo(bot,mess):
 
+  (text,to) = (mess.get_text(),mess.get_to())
   urls = re.findall(r'(https?://[^\s]+)', text)
   s = ''
   for (i,url) in enumerate(urls):
@@ -491,9 +492,8 @@ def link_echo(bot,text,to):
     bot.send(s[:-1],to,hook=False)
 ```
 
-The function must accept exactly 3 parameters: `bot` is the bot itself, `text`
-is the body of the message as `unicode`, and `to` is the `User` or `Room`
-object to which the message is being sent.
+The function must accept exactly 2 parameters: `bot` is the bot itself and
+`mess` is the Message object being sent.
 
 Also note that this hook will only be called if plug-ins follow convention and
 call `bot.send()`; if they call `protocol.send()` directly, that message will

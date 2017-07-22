@@ -27,24 +27,24 @@ while reboot:
 These will commonly be used by plug-ins. For signatures see `lib/sibylbot.py`.
 
 ```
-add_var(name,val,persist)                     # add an instance variable to the bot instance
-del_cmd(name)                                 # delete a chat command
-del_hook(func,dec)                            # delete a hook by passing a reference to the function
-error(msg,ns)                                 # add an error tracked by the "errors" chat cmd
-get_protocol(name)                            # return the Protocol object with the given name
-has_plugin(name)                              # return True if the given name is loaded else False
-log_ex(ex,short_msg,long_msg)                 # log and exception and its traceback
-match_bw(mess,cmd_name)                       # return the applicable bw_list rule
-opt(name)                                     # return the value of the given config option name
-quit(msg)                                     # cleanly shutdown the bot and log msg
-reboot(msg)                                   # cleanly reboot the bot and log msg
-register_cmd(func,ns,name,ctrl,hidden,thread) # register a new chat command
-reply(text,mess,broadcast,frm,users,hook)     # reply to the specified Message
-run_cmd(cmd,args,mess,check_bw)               # run the specified command passing args and mess
-run_forever()                                 # connect and handle messages return reboot=True/False
-send(text,to,broadcast,frm,users,hook)        # send text to the specified User or Room
-set_idle_freq(func,freq)                      # set the frequency for an @botidle hook
-which(name)                                   # return which plugin has the specified cmd (or None)
+add_var(name,val,persist)                       # add an instance variable to the bot instance
+del_cmd(name)                                   # delete a chat command
+del_hook(func,dec)                              # delete a hook by passing a reference to the function
+error(msg,ns)                                   # add an error tracked by the "errors" chat cmd
+get_protocol(name)                              # return the Protocol object with the given name
+has_plugin(name)                                # return True if the given name is loaded else False
+log_ex(ex,short_msg,long_msg)                   # log and exception and its traceback
+match_bw(mess,cmd_name)                         # return the applicable bw_list rule
+opt(name)                                       # return the value of the given config option name
+quit(msg)                                       # cleanly shutdown the bot and log msg
+reboot(msg)                                     # cleanly reboot the bot and log msg
+register_cmd(func,ns,name,ctrl,hidden,thread)   # register a new chat command
+reply(text,mess,broadcast,frm,users,hook,emote) # reply to the specified Message
+run_cmd(cmd,args,mess,check_bw)                 # run the specified command passing args and mess
+run_forever()                                   # connect and handle messages return reboot=True/False
+send(text,to,broadcast,frm,users,hook,emote)    # send text to the specified User or Room
+set_idle_freq(func,freq)                        # set the frequency for an @botidle hook
+which(name)                                     # return which plugin has the specified cmd (or None)
 ```
 
 ### Persistent Storage

@@ -36,7 +36,8 @@ from the server, be it a text message, status update, or error.
 
 A new message object has the following signature:
 
-`msg = Message(user,txt,typ=None,status=None,msg=None,room=None)`
+    msg = Message(user,txt,typ=None,status=None,msg=None,room=None,
+        to=None,broadcast=False,users=None,hook=True,emote=False)
 
 The first field `user` must be a sub-class of `sibyl.lib.protocol.User` and
 denotes who sent the message. Then `txt` is the message body, which can be
@@ -71,23 +72,43 @@ message was sent from a Room, and should be a sub-class of the
 `sibyl.lib.protocol.Room` class. If the message was sent from a room this
 parameter must be set.
 
+In general protocol implementers should never need to use the next two, which
+are used by Sibyl internally when sending Messages. The `broadcast` argument
+is a boolean for whether this Message should be broadcast to everyone in a
+room. The `users` argument is used by the bridging code to highlight users
+across the bridge in a broadcast message.
+
+Next we have `hook` which is set `False` when sending messages from within
+`@botsend` hooks to prevent infinite looping. You shouldn't have to set this
+directly, as in general it should be done via `bot.send` or `bot.reply`.
+
+The final parameter is used for emote messages, e.g. `/me is here` so they get
+translated properly between protocols.
+
 ### Methods
 
 A brief description of each method is given below. For signatures see
 `lib/protocol.py`. Also note that `type_to_str()` is a static method and so can
-be called with `Message.type_to_str()`. The second group of functions should not
-be called directly.
+be called with `Message.type_to_str()`. The second group of functions are used
+internally by Sibyl. The third group of functions should not be called
+directly.
 
 ```
-get_from()        # returns the Room if it exists else the User
-get_protocol()    # return the associated Protocol object
-get_room()        # return the Room that the message was sent from (or None)
-get_status()      # return a tuple of (status enum, status message str)
-get_text()        # return the message body
-get_type()        # return the typ enum
-get_user()        # return the User that sent the message
-set_text(text)    # set the message body
-type_to_str(typ)  # return a human-readable str for the given typ enum
+get_from()          # returns the Room if it exists else the User
+get_protocol()      # return the associated Protocol object
+get_room()          # return the Room that the message was sent from (or None)
+get_status()        # return a tuple of (status enum, status message str)
+get_text()          # return the message body
+get_type()          # return the typ enum
+get_user()          # return the User that sent the message
+get_emote()         # return True if this is an emote (e.g. "/me")
+set_text(text)      # set the message body
+type_to_str(typ)    # return a human-readable str for the given typ enum
+
+get_to(self)        # return the intended recipient of this Message
+get_broadcast(self) # return if this Message should be broadcast to the room
+get_users(self)     # return additional users to highlight for a broadcast
+get_hook(self)      # return True if this Message should proc @botsend hooks
 
 __getstate__()    # controls the behavior of the pickle module
 __init__()        # initialise the object

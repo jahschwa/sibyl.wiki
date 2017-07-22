@@ -304,7 +304,7 @@ group are already defined and available for use. The third group are already
 defined but should not be called directly.
 
 ```
-broadcast(text,room,frm,users)  # send text, highlighting every user in the MyRoom
+broadcast(mess)                 # send Message, highlighting every user in the MyRoom
 connect()                       # connect to the server or raise exceptions
 get_nick(room)                  # return our nick name in the given MyRoom
 get_occupants(room)             # get the users in a room as a list of MyUser
@@ -316,7 +316,7 @@ new_room(name,nick,pword)       # return a new MyRoom instance
 new_user(user,typ,real)         # return a new MyUser instance
 part_room(room)                 # leave the specified MyRoom
 process()                       # process any queued messages and do callbacks
-send(text,to)                   # send text to a MyUser or MyRoom
+send(mess)                      # send a Message to a MyUser or MyRoom
 setup()                         # setup the Protocol (bot and log already defined)
 shutdown()                      # called by the bot before exiting
 _get_rooms(flag)                # return list of MyRoom matching the given flag

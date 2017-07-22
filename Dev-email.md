@@ -502,7 +502,7 @@ like IMAP it has a timeout.
 ```
 from email.mime.text import MIMEText
 
-  def send(self,text,to):
+  def send(self,mess):
 
     # test our SMTP connection using noop()
     try:
@@ -515,10 +515,10 @@ from email.mime.text import MIMEText
       self._connect_smtp()
 
     # build the message using the email module and send it over SMTP
-    msg = MIMEText(text)
+    msg = MIMEText(mess.get_text())
     msg['Subject'] = 'Sibyl reply'
-    msg['From'] = self.opt('email.address')
-    msg['To'] = str(to)
+    msg['From'] = self.opt('mail.address')
+    msg['To'] = str(mess.get_to())
     self.smtp.sendmail(msg['From'],msg['To'],msg.as_string())
 ```
 
@@ -529,7 +529,7 @@ empty list. Notable is `join_room()`, which always notifies sibyl of failure
 using `_cb_join_room_failure()`.
 
 ```
-  def broadcast(self,text,room,frm=None,users=None):
+  def broadcast(self,mess):
     pass
 
   def join_room(self,room):

@@ -201,11 +201,13 @@ def tellall(bot,mess,args):
 ```
 
 The `run_cmd` function has 1 required argument and 3 optional kwargs. The first
-argument is the name of the chat command to run. The `args` option allows you to
-send a list of args to the command (default `[]`). The `mess` option allows you
-to pass a `Message` object to the command (default `None`). The `check_bw`
-option allows you to control if black/white listing should be applied to your
-invocation of `run_cmd` (note: only works if `mess` is also supplied).
+argument is the name of the chat command to run. The `args` option allows you
+to send a list of args to the command (default `[]`). However, for certain
+commands (those with `raw=True` set), you must pass a string rather than a
+list. The `mess` option allows you to pass a `Message` object to the command
+(default `None`). The `check_bw` option allows you to control if black/white
+listing should be applied to your invocation of `run_cmd` (note: only works if
+`mess` is also supplied).
 
 Note that many `@botcmd` functions return a string that would normally be sent
 to the user. If you want this to happen while using `run_cmd`, you must catch

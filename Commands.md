@@ -42,6 +42,10 @@ sibyl help errors
  - A Song.mp3 = first parameter
 ```
 
+One quick caveat on that though, certain functions that only take one argument
+ignore spaces and quotes entirely, for example `all`, `echo`, and `say`, which
+just reproduce their input, verbatim, to a specific target.
+
 Finally, you can redo your last command. You can do so by calling the `redo`
 command. If you have `cmd_prefix` set, you can also redo your last command by
 sending it twice, e.g. `!!` is the same as `sibyl redo`.

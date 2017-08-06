@@ -38,12 +38,13 @@ the links or scroll down the page.
 
 This decorator makes the function available as a chat command using the name of
 the function. You can hide the command from the help listing with the `hidden`
-kwarg (defaults to `False`). You can restrict chat commands with the
-`ctrl` kwarg (defaults to `False`), which will disable the command unless
-the user sets `chat_ctrl = True` in the config. Finally, you can run the
-command in its own thread by setting `thread=True`. Below we define two chat
-commands, `foo` and `explode`, as well as some other triggers necessary for the
-latter.
+kwarg (defaults to `False`). You can restrict chat commands with the `ctrl`
+kwarg (defaults to `False`), which will disable the command unless the user
+sets `chat_ctrl = True` in the config. You can run the command in its own
+thread by setting `thread=True`. Finally, you can receive arguments as a raw
+string rather than a list of space and quote-blocked arguments using
+`raw=True`. Below we define two chat commands, `foo` and `explode`, as well as
+some other triggers necessary for the latter.
 
 ```
 import time,random
@@ -78,9 +79,10 @@ Functions using `@botcmd` must accept 3 parameters as shown above. The `bot`
 parameter is the `SibylBot` object itself. The `mess` parameter is a
 `sibyl.lib.protocol.Message` object. The `args` parameter is a list containing
 the arguments passed in the invoking message, but not including the command
-name itself (see [Commands][cmds] for details on parsing). If you return a
-string from the function, it will be sent as a reply to the user who invoked
-the command.
+name itself (see [Commands][cmds] for details on parsing), unless `raw=True`,
+in which case it's a string of the raw args without quote blocking or space
+delineation. If you return a string from the function, it will be sent as a
+reply to the user who invoked the command.
 
 These functions (or the value of the `name` kwarg if set) must be unique across
 every plug-in. Duplicates will cause the bot to fail. Function names (or the

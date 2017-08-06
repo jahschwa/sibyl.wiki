@@ -125,13 +125,17 @@ The following commands and objects in `SibylBot` are guaranteed thread-safe:
 
  - `del_cmd()`
  - `del_hook()`
+ - `error()`
  - `get_protocol()`
  - `has_plugin()`
  - `log()`
+ - `log_ex()`
  - `opt()`
  - `quit()`
  - `reboot()`
+ - `reply()`
  - `send()`
+ - `set_idle_freq()`
  - `which()`
 
 The following are not guaranteed thread-safe in every situtation, but might

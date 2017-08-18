@@ -34,11 +34,13 @@ sibyl help errors
 
 !play A Song.mp3
  - ! = cmd_prefix (if set in config file)
+ - play = command
  - A = first paramter
  - Song.mp3 = second parameter
 
 !play "A Song.mp3"
  - ! = cmd_prefix (if set in config file)
+ - play = command
  - A Song.mp3 = first parameter
 ```
 

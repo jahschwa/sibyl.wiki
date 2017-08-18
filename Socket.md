@@ -15,12 +15,18 @@ You just need an open port for the protocol to bind.
 
  - `socket.port` - port to listen on (default: 8767)
  - `socket.internet` - if True, listen for external connections (default: False)
+ - `socket.password` - if set, require a password from clients
+ - `socket.privkey` - path to private key to enable SSL
+ - `socket.pubkey` - path to public key to enable SSL
+ - `socket.key_password` - password to unlock the private key
 
 ## Notes
 
 This starts a basic, threaded `socket` server inside sibyl. You can then use
 `client.py` to connect to the server and issue commands. If you want to use
 the GUI, you need `PyQt4` installed (e.g. `pip install PyQt4`).
+
+If you want to use SSL (recommended) you'll need to generate a public and private key yourself ([for example][ssl]). Both `socket.pubkey` and `socket.privkey` must be set in order for encryption to function. If your private key is protected by a password, enter it in `socket.key_password`.
 
 ## Dev
 
@@ -63,3 +69,5 @@ You can then send and receive messages in the format:
 ## Credits
 
  - Author: [TheSchwa](https://github.com/TheSchwa)
+
+[ssl]: https://stackoverflow.com/a/10176685

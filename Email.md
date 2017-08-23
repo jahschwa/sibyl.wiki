@@ -13,7 +13,7 @@ determining the default values of `email.imap` and `email.smtp`.
 ### Required
 
  - `protocols` - include `email`
- - `email.address` - the e-mail account for Sibyl to use
+ - `email.username` - the e-mail account for Sibyl to use
  - `email.password` - the account's password
 
 ### Optional

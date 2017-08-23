@@ -17,7 +17,7 @@ This protocol requires the `xmpppy` package. You can get it in a number of ways.
 ### Required
 
  - `protocols` - include `xmpp`
- - `xmpp.jid` - the JID for Sibyl to use (without resource)
+ - `xmpp.username` - the JID for Sibyl to use (without resource)
  - `xmpp.password` - the account's password
 
 ### Optional

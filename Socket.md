@@ -19,7 +19,7 @@ You just need an open port for the protocol to bind.
  - `socket.privkey` - path to private key to enable SSL
  - `socket.pubkey` - path to public key to enable SSL
  - `socket.key_password` - password to unlock the private key
- - `socket.debug` - log raw messages
+ - `socket.debug` - log raw messages (WARNING: passwords sent over socket will be logged)
 
 ## Notes
 

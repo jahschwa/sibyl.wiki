@@ -67,6 +67,35 @@ You can then send and receive messages in the format:
 
     <LENGTH> 1 <TEXT>
 
+As an example, here's a complete transaction from `sibyl.log` using the `client.py` script included in this repository (with `log_level = debug` and `socket.debug = True` in config). Currently it uses a slight hack to confirm when sibyl is finished, namely asking for an `echo` of a randomly generated string. If we execute:
+
+```
+$ python client.py -p password -e "hello"
+Hello world!
+```
+
+We'll see something like this in the logs:
+
+```
+2017-09-01 17:18:35 | socket   | INF | Got new connection from 127.0.0.1:58750
+2017-09-01 17:18:35 | socket   | DEB | recv "10 0 password3 1  7 1 hello36 1 echo DONE_1504300715.86_3354162347"
+2017-09-01 17:18:35 | socket   | DEB | act typ=0 "password"
+2017-09-01 17:18:35 | socket   | DEB | send "6 0 OKAY"
+2017-09-01 17:18:35 | socket   | DEB | Successful auth from 127.0.0.1:58750
+2017-09-01 17:18:35 | socket   | DEB | act typ=1 " "
+2017-09-01 17:18:35 | socket   | DEB | act typ=1 "hello"
+2017-09-01 17:18:35 | socket   | DEB | act typ=1 "echo DONE_1504300715.86_3354162347"
+2017-09-01 17:18:35 | sibylbot | INF | CMD: sibylbot.hello from socket:127.0.0.1:58750@socket with ('w', 'proto:socket', '*')
+2017-09-01 17:18:35 | sibylbot | DEB | Running send hook: room.bridge_tx
+2017-09-01 17:18:36 | socket   | DEB | send "14 1 Hello world!"
+2017-09-01 17:18:36 | sibylbot | INF | CMD: general.echo from socket:127.0.0.1:58750@socket with ('w', 'proto:socket', '*')
+2017-09-01 17:18:36 | sibylbot | DEB | Running send hook: room.bridge_tx
+2017-09-01 17:18:36 | socket   | DEB | send "31 1 DONE_1504300715.86_3354162347"
+2017-09-01 17:18:36 | socket   | DEB | recv ""
+2017-09-01 17:18:36 | socket   | DEB | Received EOS from 127.0.0.1:58750
+2017-09-01 17:18:36 | socket   | INF | Connection closed 127.0.0.1:58750@socket
+```
+
 ## Credits
 
  - Author: [TheSchwa](https://github.com/TheSchwa)

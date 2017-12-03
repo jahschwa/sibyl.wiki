@@ -21,9 +21,11 @@ with commas. The formats for "from" entries, along with examples, are shown
 below:
 
 ```
-user      u:username        u:foo@bar.com
-room      r:protocol:room   r:xmpp:foo@conference.bar.com
-protocol  p:protocol        p:xmpp
+type      format                example
+----------------------------------------------------------------------
+user      u:protocol:username   u:xmpp:foo@bar.com
+room      r:protocol:room       r:xmpp:foo@conference.bar.com
+protocol  p:protocol            p:xmpp
 ```
 
 The third value, the "id" field, can be the name of a Sibyl command, plugin, or
@@ -32,6 +34,8 @@ with commas. The formats for "id" entries, along with examples, are shown
 below:
 
 ```
+type      format    example
+------------------------------
 command   cmdname   reboot
 plugin    name.py   xbmc.py
 ```
@@ -39,7 +43,7 @@ plugin    name.py   xbmc.py
 In both of the above cases, you can mix different entry types in a single rule.
 For example, the following is a valid rule:
 
-`w u:user@foo.com,r:xmpp:foo@conference.bar.com,p:socket reboot,xbmc.py`
+`w u:xmpp:user@foo.com,r:xmpp:foo@conference.bar.com,p:socket reboot,xbmc.py`
 
 When Sibyl tries to execute a command, it searches through the `bw_list` until
 it reaches the last applicable rule (i.e. later rules override/supercede

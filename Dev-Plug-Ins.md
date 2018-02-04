@@ -63,6 +63,8 @@ dictionaries with the following keys:
  - `parse` - a function to parse the value string to an object (default: `None`)
  - `valid` - a function to validate that the result of `parse` makes sense (default: `None`)
  - `post` - a function that performs tasks that depend on other config options (default: `None`)
+ - `white` - a list of strings enumerating all valid values
+ - `black` - a list of strings forbidding certain values
 
 Only the `name` field is required, all other fields are optional. Sibyl
 automatically prepends the name of the plugin file to its config options for
@@ -165,6 +167,24 @@ the new value for the config option, even if the value is unchanged.
 
 We would specify the above post function inside the `@botconf` function by
 adding the following to the dictionary: `'post':post_age`.
+
+### Black/White Listing
+
+For simpler options, an alternative to writing parse or validation functions is
+to use a black or white list. Although you can use them together, I expect they
+will usually be used separately. Note that the default value for an option is
+special, and will always be valid no matter what is specified in these lists.
+Both lists are case sensitive.
+
+For example, to restrict an option to only the primary colors via whitelist:
+```
+'white':['red','blue','yellow']
+```
+
+Or to prevent a user from specifying emacs or pico as their preferred editor:
+```
+'black':['emacs','pico']
+```
 
 ### Logging
 

@@ -445,7 +445,9 @@ from sibyl.lib.decorators import botconf
 def conf(bot):
   return [{'name':'foo','default':'bar'},
           {'name':'has_whales','default':False,'parse':bot.conf.parse_bool},
-          {'name':'myopt','default':0,'valid':valid,'parse':parse}]
+          {'name':'myopt','default':0,'valid':valid,'parse':parse},
+          {'name':'primary_color','white':['red','blue','yellow']},
+          {'name':'user','black':['root']}]
 
 def valid(conf,val):
   if val<0:
@@ -463,8 +465,8 @@ def parse(conf,opt,val):
 The function must accept exactly 1 parameter which is the bot itself. It must
 return a list of dictionaries defining config options. Each dictionary must
 have the key `'name'`. Optionally they may also contain `'default'`, `'req'`,
-`'parse'`, `'valid'`, and `'post'`. For more explanation see [the config
-section on the Plug-Ins page][plug].
+`'parse'`, `'valid'`, `'post'`, `'white'`, and `'black'`. For more explanation
+see [the config section on the Plug-Ins page][plug].
 
 ---
 

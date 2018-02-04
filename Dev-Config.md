@@ -7,19 +7,20 @@ manage their config file with the [`config`][chat] chat command.
 
 Loading options from the config file looks like this during bot startup:
 
- 1. Load config once to get the values of `protocols` and `cmd_dir`
- 2. Add config options from protocols and plugins via `@botconf`
- 3. Load the config again to get the values of every registered option
+ 1. Load config once to get the values of the `protocols` and `cmd_dir` options
+ 2. Register new config options from protocols and plugins via `@botconf`
+ 3. Load the config file again to get user-defined values
  4. Check for critical errors (e.g. duplicates, missing options with `req` set)
 
 And this is what actually happens inside the `Config` object when loading the
 config file:
 
  1. Use `ConfigParser.SafeConfigParser` to get a `dict` respresentation of the options and values
- 2. Execute `parse` functions (all values start as `str`, but maybe we want them to be e.g. `int`)
- 3. Execute `valid` functions (e.g. check if a file exists)
- 4. Execute `post` functions (perform checks that depend on other config options)
- 5. Return critical errors
+ 2. Check `black` and `white` listing
+ 3. Execute `parse` functions (all values start as `str`, but maybe we want them to be e.g. `int`)
+ 4. Execute `valid` functions (e.g. check if a file exists)
+ 5. Execute `post` functions (perform checks that depend on other config options)
+ 6. Return critical errors
 
 ## Adding Config Options
 
@@ -38,6 +39,7 @@ unlikely since their functionality is mostly captured by the existing
 not be called by plugins.
 
 ```
+default_opt(opt)      # reset an option to its default value
 log(lvl,msg)          # queue/log a message to the bot's log file
 reload_opt(opt)       # reload the specified option from the config file
 set_opt(opt,val)      # update the value of an option in the bot
@@ -50,6 +52,7 @@ get_default()         # return the default values for all registered options
 process_log()         # log queued messages to Sibyl's log
 reload(opt,log)       # load config options and catch errors
 write_default_conf()  # write a config file with all default values
+__bwfilter(opts)      # check opts against their white and black lists
 __init__()            # initialise the object
 __is_opt_line(line)   # check if a line in the config file is part of an option
 __parse(opts)         # run all parse functions on the given dict

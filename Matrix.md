@@ -9,6 +9,10 @@ This protocol requires the `matrix-client` package. Sibyl depends on a newer ver
  - Via pip - `sudo pip install -e git+https://github.com/matrix-org/matrix-python-sdk.git#egg=matrix-client`
  - Git repo - [matrix-org/matrix-python-sdk](https://github.com/matrix-org/matrix-python-sdk)
 
+Additional requirements:
+
+ - `pytz`
+
 ## Config
 
 ### Required

@@ -118,7 +118,7 @@ effect, meaning a plug-in will only be loaded if it is in `enable` and not in
 ## Commands
 
 * [`about`](#about): list version and loaded plugins
-* [`errors`](#errors): list errors encountered on bot startup
+* [`errors`](#errors): list errors, for example those encountered during bot startup
 * [`git`](#git): return a link to the github page
 * [`hello`](#hello): reply if someone says hello
 * [`help`](#help): respond with help info - help [command]
@@ -137,10 +137,16 @@ Respond with version and loaded plug-in info.
 ---
 
 ### errors
-`sibyl errors`
+`sibyl errors [*] [minlvl=warning] [search1=-startup search2]`
 
-List any errors encountered during bot startup. This will mostly include
-non-fatal config file errors.
+List errors deserving user attention. When called without arguments, it
+doesn't show startup errors. Some example calls:
+
+  - `sibyl errors *` - show all errors
+  - `sibyl errors critical` - only show critical errors
+  - `sibyl errors config` - show errors that contain the string `config`
+
+Valid `minlvl` options: `debug`, `info`, `warning`, `error`, `critical`
 
 ---
 
